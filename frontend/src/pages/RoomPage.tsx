@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import "./RoomPage.css";
 import {getRooms,createRoom,getRoomOccupancy} from "../api/roomApi";
-import type {Room,RoomCreateRequest} from "../api/roomApi";
+import type {Room,RoomCreateRequest,RoomWithOccupancy} from "../api/roomApi";
 
 function RoomPage() {
-  const [rooms, setRooms] = useState<Room[]>([]);
+  const [rooms, setRooms] = useState<RoomWithOccupancy[]>([]);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
   const [search, setSearch] = useState("");

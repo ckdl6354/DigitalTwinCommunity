@@ -11,6 +11,10 @@ export interface Room {
   capacity: number;
   occupied: number;
 }
+// 화면에서 사용하는 객실 데이터
+export interface RoomWithOccupancy extends Room {
+  occupied: number;
+}
 
 export interface RoomCreateRequest {
   roomNumber: string;

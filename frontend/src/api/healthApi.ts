@@ -7,7 +7,7 @@ export interface HealthRecord {
   resident: {
     id: number;
     name: string;
-    roomNumber: string;
+    roomNumber: string | null;
   };
   measurementType: string;
   measurementValue: number;

@@ -5,11 +5,11 @@ export interface Facility {
   id: number;
   facilityName: string;
   facilityType: string;
-  floor: number;
+  floor: number | null;
   status: "정상 운영" | "점검 중" | "운영 중단";
-  positionX: number;
-  positionY: number;
-  positionZ: number;
+  positionX: number | null;
+  positionY: number | null;
+  positionZ: number | null;
 }
 
 export interface FacilityCreateRequest {

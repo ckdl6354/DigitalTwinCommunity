@@ -379,11 +379,11 @@ function FacilityPage() {
                         {facility.facilityType}
                       </span>
                     </td>
-                    <td>{facility.floor}층</td>
+                    <td>{facility.floor == null ? "-":`${facility.floor}층`}</td>
                     <td>
                       <span className="facility-coordinates">
-                        {facility.positionX}, {facility.positionY},{" "}
-                        {facility.positionZ}
+                        {facility.positionX ?? "-"}, {facility.positionY ?? "-"},{" "}
+                        {facility.positionZ ?? "-"}
                       </span>
                     </td>
                     <td>
@@ -397,11 +397,11 @@ function FacilityPage() {
                       setForm({
                         facilityName:facility.facilityName,
                         facilityType:facility.facilityType,
-                        floor:String(facility.floor),
+                        floor:facility.floor == null ? "":String(facility.floor),
                         status:facility.status,
-                        positionX:String(facility.positionX),
-                        positionY:String(facility.positionY),
-                        positionZ:String(facility.positionZ),
+                        positionX:facility.positionX == null ? "":String(facility.positionX),
+                        positionY:facility.positionY == null ? "":String(facility.positionY),
+                        positionZ:facility.positionZ == null ? "":String(facility.positionZ),
                       });
                       setIsModalOpen(true);
                     }}
@@ -494,6 +494,7 @@ function FacilityPage() {
                     setForm({ ...form, floor: event.target.value })
                   }
                 >
+                  <option value="">층 선택</option>
                   {[1, 2, 3, 4, 5].map((floor) => (
                     <option key={floor} value={String(floor)}>
                       {floor}층

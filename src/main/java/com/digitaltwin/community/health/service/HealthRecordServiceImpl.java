@@ -101,8 +101,8 @@ public class HealthRecordServiceImpl implements HealthRecordService {
 
 	private void validateRecord(HealthRecordEntity record) {
 		if (record == null || !StringUtils.hasText(record.getMeasurementType())
-				|| !StringUtils.hasText(record.getMeasurementUnit()) || record.getMeasurementValue() == null
-				|| !StringUtils.hasText(record.getMeasurementType())) {
+				|| !StringUtils.hasText(record.getMeasurementUnit()) 
+				|| record.getMeasurementValue() == null) {
 			throw new IllegalArgumentException("측정 종류, 측정값, 측정 단위는 필수입니다.");
 		}
 	}

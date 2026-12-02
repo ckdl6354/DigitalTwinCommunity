@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.context.annotation.RequestScope;
-import org.springframework.web.bind.annotation.PutMapping;
 import com.digitaltwin.community.facility.entity.FacilityEntity;
 import com.digitaltwin.community.facility.service.FacilityService;
 

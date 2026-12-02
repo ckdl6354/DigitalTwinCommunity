@@ -282,7 +282,19 @@ function HealthPage() {
 
         <button
           className="health-primary-button"
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+          setEditingRecord(null);
+          
+          setForm({
+            residentName: residentOptions[0]?.name ?? "",
+            measurementType:"혈압",
+            measurementValue:"",
+            measurementUnit:"mmHg",
+            recordedAt:getLocalDate(),
+            memo:"",
+          }),
+          setIsModalOpen(true);
+        }}
         >
           <span>＋</span> 건강 기록 등록
         </button>
@@ -332,7 +344,7 @@ function HealthPage() {
           <strong>건강 기록 통합 관리</strong>
           <p>
             입주민별 측정 내역을 기록하고 날짜와 측정 항목을 기준으로
-            조회할 수 있습니다. 이 화면의 샘플 수치는 기능 확인용입니다.
+            조회할 수 있습니다. 등록된 건강 기록은 데이터베이스에서 조회한 실제 정보입니다.
           </p>
         </div>
       </section>
@@ -486,6 +498,7 @@ function HealthPage() {
               입주민
               <select
                 value={form.residentName}
+                disabled={!!editingRecord}
                 onChange={(event) =>
                   setForm({ ...form, residentName: event.target.value })
                 }
