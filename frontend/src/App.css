@@ -592,6 +592,9 @@ button {
 .building-floor:nth-child(even) {
   background: #d2e2d5;
 }
+.legend-dot.maintenance {
+  background: #d9b27a;
+}
 
 .building-floor span {
   height: 17px;
@@ -607,6 +610,32 @@ button {
 
 .building-floor span:nth-child(3) {
   background: #b9dfc1;
+}
+
+/* 실제 객실 상태 */
+.building-floor span.room-occupied {
+  background: #a9d3b4;
+  color: #477557;
+}
+
+.building-floor span.room-available {
+  background: #e2e9e3;
+  border-color: #cad8cc;
+  color: #718779;
+}
+
+.building-floor span.room-maintenance {
+  background: #f3e8d8;
+  border-color: #d9c5a8;
+  color: #99734b;
+}
+
+/* 긴 시설명 표시 보완 */
+.building-floor span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .building-floor .facility-room {
