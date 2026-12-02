@@ -121,11 +121,10 @@ function ResidentPage() {
       });
 
       if (duplicateResident) {
-        const confirmed = window.confirm(
-          "동일한 이름과 생년월일을 가진 입주민이 이미 등록되어 있습니다.\n기존 입주민과 다른 사람인지 확인하셨나요?\n계속 등록하시겠습니까?"
+        window.alert(
+          "동일한 이름과 생년월일을 가진 입주민이 이미 등록되어 있습니다."
         );
-
-        if (!confirmed) return;
+        return;
       }
 
       setIsSubmitting(true);
