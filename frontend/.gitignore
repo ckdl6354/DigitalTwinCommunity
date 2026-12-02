@@ -50,3 +50,9 @@ node_modules/
 
 # Build
 dist/
+
+# Build and dependency files
+**/target/
+**/build/
+**/node_modules/
+**/dist/
