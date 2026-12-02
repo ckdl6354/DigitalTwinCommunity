@@ -1,36 +1,53 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import type { FormEvent } from "react";
 import "./ResidentPage.css";
 
 import { getResidents, createResident } from "../api/residentApi";
-import type { Resident } from "../types/resident";
+import type { Resident, ResidentCreateRequest } from "../types/resident";
+
+function calculateAge(birthDate: string): number {
+  const birth = new Date(`${birthDate}T00:00:00`);
+  const today = new Date();
+
+  let age = today.getFullYear() - birth.getFullYear();
+
+  const birthdayPassed = today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
+
+  if (!birthdayPassed) {
+    age--;
+  }
+  return age;
+
+}
 
 
 function ResidentPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("전체");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [residents,setResidents] = useState<Resident[]>([]);
-  const [loading,setLoading] = useState(true);
-  const [error,setError] = useState("");
+  const [residents, setResidents] = useState<Resident[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(()=>{
+  useEffect(() => {
     let isMounted = true;
-    const loadResidents = async () =>{
-      try{
+    const loadResidents = async () => {
+      try {
         setLoading(true);
         setError("");
         const data = await getResidents();
-        if(isMounted){
+        if (isMounted) {
           setResidents(data);
         }
-      }catch(error){
-        console.error("입주민 목록 조회 실패:",error);
-        if(isMounted){
+      } catch (error) {
+        console.error("입주민 목록 조회 실패:", error);
+        if (isMounted) {
           setError("입주민 목록을 불러오지 못했습니다. 백엔드 서버를 확인해 주세요.");
         }
-      }finally{
-        if(isMounted){
+      } finally {
+        if (isMounted) {
           setLoading(false);
         }
       }
@@ -40,64 +57,103 @@ function ResidentPage() {
     return () => {
       isMounted = false;
     };
-  },[]);
+  }, []);
 
   const [form, setForm] = useState({
     name: "",
     gender: "여성",
-    age: "",
+    birthDate: "",
     roomNumber: "",
     careLevel: "일반",
   });
 
-  const filteredResidents = useMemo(()=>{
-    return residents.filter((resident)=>{
+  const filteredResidents = useMemo(() => {
+    return residents.filter((resident) => {
       const keyword = search.trim().toLowerCase();
 
-      const matchesSearch  = resident.name.toLowerCase().includes(keyword) || (resident.roomNumber ?? "").toLowerCase().includes(keyword);
-    
+      const matchesSearch = resident.name.toLowerCase().includes(keyword) || (resident.roomNumber ?? "").toLowerCase().includes(keyword);
+
       const matchesStatus = statusFilter == "전체" || resident.status == statusFilter;
 
       return matchesSearch && matchesStatus;
     });
-  },[residents,search,statusFilter]);
+  }, [residents, search, statusFilter]);
 
   const handleRegister = async (
-    event:FormEvent<HTMLFormElement>
-  ) =>{
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
-    setError("");
-    
 
-    const newResident = {
-      name : form.name.trim(),
+    if (submittingRef.current) return;
+
+    const newResident: ResidentCreateRequest = {
+      name: form.name.trim(),
       gender: form.gender,
-      age:Number(form.age),
-      roomNumber:form.roomNumber.trim(),
-      careLevel:form.careLevel,
-      status:"입주 중",
+      birthDate: form.birthDate,
+      age: calculateAge(form.birthDate),
+      roomNumber: form.roomNumber.trim(),
+      careLevel: form.careLevel,
+      status: "입주 중",
     };
-    try{
+
+    submittingRef.current = true;
+
+    try {
+      // 생년월일 형식 통일
+      const normalizeBirthDate = (
+        value: string | null | undefined
+      ) => value ? value.slice(0, 10) : "";
+      // 동일 이름 + 생년월일 확인
+      const duplicateResident = residents.some(
+        (resident) =>
+          resident.name.trim() === newResident.name.trim() &&
+          normalizeBirthDate(resident.birthDate) ===
+          normalizeBirthDate(newResident.birthDate)
+      );
+
+      console.log("중복 검사 결과:", {
+        duplicateResident,
+        input: newResident.birthDate,
+        existing: residents.map((resident) => ({
+          name: resident.name,
+          birthDate: resident.birthDate,
+        })),
+      });
+
+      if (duplicateResident) {
+        const confirmed = window.confirm(
+          "동일한 이름과 생년월일을 가진 입주민이 이미 등록되어 있습니다.\n기존 입주민과 다른 사람인지 확인하셨나요?\n계속 등록하시겠습니까?"
+        );
+
+        if (!confirmed) return;
+      }
+
+      setIsSubmitting(true);
+      setError("");
+
       const savedResident = await createResident(newResident);
 
-      // 서버에서 받은 실제 저장 결과 사용
-      setResidents((previous)=>[
+      setResidents((previous) => [
         savedResident,
         ...previous,
       ]);
-        setForm({
-          name:"",
-          gender:"여성",
-          age:"",
-          roomNumber:"",
-          careLevel:"일반",
-        });
-        setIsModalOpen(false);
-    }catch(error){
-      console.error("입주민 등록 실패:",error);
-      setError(
-        "입주민 등록에 실패했습니다. 서버 로그를 확인해주세요."
-      );
+
+      setForm({
+        name: "",
+        gender: "여성",
+        birthDate: "",
+        roomNumber: "",
+        careLevel: "일반",
+      });
+
+      setIsModalOpen(false);
+
+    } catch (error) {
+      console.error("입주민 등록 실패:", error);
+      setError("입주민 등록에 실패했습니다. 서버 로그를 확인해주세요.");
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -198,15 +254,15 @@ function ResidentPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7} className="resident-empty">
-                      입주민 정보를 불러오는 중입니다...
+                    입주민 정보를 불러오는 중입니다...
                   </td>
                 </tr>
-                ) : error ? (
-                  <tr>
-                    <td colSpan={7} className="resident-empty">
-                      {error}
-                    </td>
-                  </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan={7} className="resident-empty">
+                    {error}
+                  </td>
+                </tr>
               ) : filteredResidents.length > 0 ? (
                 filteredResidents.map((resident) => (
                   <tr key={resident.id}>
@@ -217,7 +273,7 @@ function ResidentPage() {
                       </strong>
                     </td>
                     <td>{resident.gender || "-"}</td>
-                    <td>{resident.age ?? "-"}{resident.age != null ? "세":""}</td>
+                    <td>{resident.age ?? "-"}{resident.age != null ? "세" : ""}</td>
                     <td>{resident.roomNumber || "-"}</td>
                     <td>
                       <span className="care-level">
@@ -281,7 +337,7 @@ function ResidentPage() {
               />
             </label>
 
-            <div className="resident-form-row">
+            <div className="resident-form-row resident-personal-row">
               <label>
                 성별
                 <select
@@ -290,24 +346,30 @@ function ResidentPage() {
                     setForm({ ...form, gender: event.target.value })
                   }
                 >
-                  <option>여성</option>
-                  <option>남성</option>
+                  <option value="여성">여성</option>
+                  <option value="남성">남성</option>
                 </select>
               </label>
 
-              <label>
-                나이
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  max="120"
-                  value={form.age}
-                  onChange={(event) =>
-                    setForm({ ...form, age: event.target.value })
-                  }
-                  placeholder="나이"
-                />
+              <label className="resident-birthdate-field">
+                생년월일
+                <div className="resident-birthdate-input-row">
+                  <input
+                    type="date"
+                    required
+                    max={new Date().toISOString().slice(0, 10)}
+                    value={form.birthDate}
+                    onChange={(event) =>
+                      setForm({ ...form, birthDate: event.target.value })
+                    }
+                  />
+
+                  {form.birthDate && (
+                    <span className="resident-age-badge">
+                      만 {calculateAge(form.birthDate)}세
+                    </span>
+                  )}
+                </div>
               </label>
             </div>
 
@@ -346,8 +408,8 @@ function ResidentPage() {
               >
                 취소
               </button>
-              <button type="submit" className="resident-primary-button">
-                등록하기
+              <button type="submit" className="resident-primary-button" disabled={isSubmitting}>
+                {isSubmitting ? "등록 중.." : "등록하기"}
               </button>
             </div>
           </form>

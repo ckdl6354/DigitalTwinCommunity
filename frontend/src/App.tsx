@@ -134,7 +134,7 @@ function App() {
   const totalOccupied = rooms.reduce(
     (sum, room) => sum + room.occupied,
     0
-  )
+  );
   const occupancyRate = totalCapacity > 0 ? (totalOccupied / totalCapacity) * 100 : 0;
 
   const normalFacilityCount = facilities.filter(

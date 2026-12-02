@@ -15,6 +15,7 @@ export interface Resident {
 export interface ResidentCreateRequest {
   name: string;
   age: number;
+  birthDate: string;
   roomNumber: string;
   gender: string;
   careLevel: string;
