@@ -1,58 +1,59 @@
 import { useEffect, useMemo, useState } from "react";
 import "./RoomPage.css";
-import {getRooms,createRoom,getRoomOccupancy} from "../api/roomApi";
-import type {Room,RoomCreateRequest,RoomWithOccupancy} from "../api/roomApi";
+import { getRooms, createRoom, getRoomOccupancy, updateRoom } from "../api/roomApi";
+import type { Room, RoomCreateRequest, RoomWithOccupancy } from "../api/roomApi";
 
 function RoomPage() {
   const [rooms, setRooms] = useState<RoomWithOccupancy[]>([]);
-  const [loading,setLoading] = useState(true);
-  const [error,setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [floorFilter, setFloorFilter] = useState("전체");
   const [statusFilter, setStatusFilter] = useState("전체");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingRoom, setEditingRoom] = useState<RoomWithOccupancy | null>(null);
 
-  useEffect(()=> {
+  useEffect(() => {
     let isMounted = true;
 
     const loadRooms = async () => {
-      try{
+      try {
         setLoading(true);
         setError("");
 
         const data = await getRooms();
 
         const roomsWithOccupancy = await Promise.all(
-          data.map(async (room)=>{
-            try{
+          data.map(async (room) => {
+            try {
               const occupied = await getRoomOccupancy(room.id);
-              return {...room,occupied};
-            }catch {
-              return {...room,occupied:0};
+              return { ...room, occupied };
+            } catch {
+              return { ...room, occupied: 0 };
             }
           })
         );
-      if(isMounted){
-        setRooms(roomsWithOccupancy);
-      }
-    }catch(err){
-      console.error("객실 목록 조회 실패:",err);
+        if (isMounted) {
+          setRooms(roomsWithOccupancy);
+        }
+      } catch (err) {
+        console.error("객실 목록 조회 실패:", err);
 
-      if(isMounted){
-        setError("객실 정보를 불러오지 못했습니다.");
+        if (isMounted) {
+          setError("객실 정보를 불러오지 못했습니다.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
-    }finally{
-      if(isMounted){
-        setLoading(false);
-      }
-    }
-  };
+    };
     void loadRooms();
-    return ()=>{
+    return () => {
       isMounted = false;
     };
-  },[]);
-  
+  }, []);
+
 
   const [form, setForm] = useState({
     roomNumber: "",
@@ -61,7 +62,48 @@ function RoomPage() {
     capacity: "1",
     area: "24",
     status: "공실" as Room["status"],
+    positionX: "0",
+    positionY: "0",
+    positionZ: "0",
   });
+  const resetForm = () => {
+    setForm({
+      roomNumber: "",
+      floor: "1",
+      roomType: "1인실",
+      capacity: "1",
+      area: "24",
+      status: "공실",
+      positionX: "0",
+      positionY: "0",
+      positionZ: "0",
+    });
+
+    setEditingRoom(null);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    resetForm();
+  };
+
+  const openEditModal = (room: RoomWithOccupancy) => {
+    setEditingRoom(room);
+
+    setForm({
+      roomNumber: room.roomNumber,
+      floor: String(room.floor),
+      roomType: room.roomType,
+      capacity: String(room.capacity),
+      area: String(room.area),
+      status: room.status,
+      positionX: String(room.positionX ?? 0),
+      positionY: String(room.positionY ?? 0),
+      positionZ: String(room.positionZ ?? 0),
+    });
+
+    setIsModalOpen(true);
+  };
 
   const filteredRooms = useMemo(() => {
     return rooms.filter((room) => {
@@ -113,7 +155,10 @@ function RoomPage() {
     });
   };
 
-  const handleRegister = async (event: React.FormEvent<HTMLFormElement>) => {
+  // 객실 등록 및 수정
+  const handleRegister = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     const roomNumber = form.roomNumber.trim();
@@ -124,7 +169,9 @@ function RoomPage() {
     }
 
     const duplicate = rooms.some(
-      (room) => room.roomNumber === roomNumber
+      (room) =>
+        room.roomNumber.toLowerCase() === roomNumber.toLowerCase() &&
+        room.id !== editingRoom?.id
     );
 
     if (duplicate) {
@@ -132,38 +179,106 @@ function RoomPage() {
       return;
     }
 
+    const positionX = Number(form.positionX);
+    const positionY = Number(form.positionY);
+    const positionZ = Number(form.positionZ);
+
+    if (
+      !form.positionX.trim() ||
+      !form.positionY.trim() ||
+      !form.positionZ.trim() ||
+      ![positionX, positionY, positionZ].every(Number.isFinite)
+    ) {
+      alert("객실 좌표를 올바르게 입력해 주세요.");
+      return;
+    }
+
     const newRoom: RoomCreateRequest = {
       roomNumber,
-      floor : Number(form.floor),
-      roomType:form.roomType,
-      capacity:Number(form.capacity),
-      area:Number(form.area),
-      status:form.status,
+      floor: Number(form.floor),
+      roomType: form.roomType,
+      capacity: Number(form.capacity),
+      area: Number(form.area),
+      status: form.status,
+      positionX,
+      positionY,
+      positionZ,
     };
-    try{
 
-      const savedRoom = await createRoom(newRoom);
-      setRooms((previous) => [...previous, {...savedRoom,occupied:0},]);
+    try {
+      if (editingRoom) {
+        const updatedRoom = await updateRoom(
+          editingRoom.id,
+          newRoom
+        );
 
+        setRooms((previous) =>
+          previous.map((room) =>
+            room.id === updatedRoom.id
+              ? { ...updatedRoom, occupied: room.occupied }
+              : room
+          )
+        );
+      } else {
+        const savedRoom = await createRoom(newRoom);
+
+        setRooms((previous) => [
+          ...previous,
+          { ...savedRoom, occupied: 0 },
+        ]);
+      }
+
+      resetForm();
       setSearch("");
       setFloorFilter("전체");
       setStatusFilter("전체");
-
-      setForm({
-        roomNumber: "",
-        floor: "1",
-        roomType: "1인실",
-        capacity: "1",
-        area: "24",
-        status: "공실",
-      });
       setIsModalOpen(false);
-    }catch (error) {
-      console.error("객실 등로 실패:",error)
-      alert("객실 등록에 실패했습니다. 백엔드 콘솔을 확인 해 주세요.");
+
+    } catch (error) {
+      console.error("객실 저장 실패:", error);
+      alert("객실 저장에 실패했습니다.");
     }
   };
-  
+
+  // 객실 상태 변경
+  const handleStatusChange = async (
+    room: RoomWithOccupancy,
+    nextStatus: Room["status"]
+  ) => {
+    if (room.status === nextStatus) return;
+
+    if (nextStatus === "공실" && room.occupied > 0) {
+      alert("입주민이 배정된 객실은 공실로 변경할 수 없습니다.");
+      return;
+    }
+
+    try {
+      const updatedRoom = await updateRoom(room.id, {
+        roomNumber: room.roomNumber,
+        floor: room.floor,
+        roomType: room.roomType,
+        capacity: room.capacity,
+        area: room.area,
+        status: nextStatus,
+        positionX: room.positionX,
+        positionY: room.positionY,
+        positionZ: room.positionZ,
+      });
+
+      setRooms((previous) =>
+        previous.map((item) =>
+          item.id === room.id
+            ? { ...item, ...updatedRoom, occupied: item.occupied }
+            : item
+        )
+      );
+
+    } catch (error) {
+      console.error("객실 상태 변경 실패:", error);
+      alert("객실 상태 변경에 실패했습니다.");
+    }
+  };
+
 
   const getStatusClass = (status: Room["status"]) => {
     if (status === "사용 중") return "room-status-active";
@@ -182,7 +297,7 @@ function RoomPage() {
 
         <button
           className="room-primary-button"
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => { resetForm(); setIsModalOpen(true) }}
         >
           <span>＋</span> 객실 등록
         </button>
@@ -243,11 +358,10 @@ function RoomPage() {
           <div
             className="room-capacity-fill"
             style={{
-              width: `${
-                totalCapacity === 0
+              width: `${totalCapacity === 0
                   ? 0
                   : (totalOccupied / totalCapacity) * 100
-              }%`,
+                }%`,
             }}
           />
         </div>
@@ -307,7 +421,6 @@ function RoomPage() {
             <option value="점검 중">점검 중</option>
           </select>
         </div>
-
         <div className="room-table-wrap">
           <table className="room-table">
             <thead>
@@ -318,19 +431,20 @@ function RoomPage() {
                 <th>입주 현황</th>
                 <th>면적</th>
                 <th>객실 상태</th>
+                <th>관리</th>
               </tr>
             </thead>
 
             <tbody>
-            {loading ?(
-              <tr>
-                <td colSpan={6} className="room-empty">
-                  객실 정보를 불러오는 중입니다...
-                </td>
-              </tr>
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="room-empty">
+                    객실 정보를 불러오는 중입니다...
+                  </td>
+                </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan={6} className="room-empty">
+                  <td colSpan={7} className="room-empty">
                     {error}
                   </td>
                 </tr>
@@ -342,14 +456,19 @@ function RoomPage() {
                         {room.roomNumber}
                       </strong>
                     </td>
+
                     <td>{room.floor}층</td>
                     <td>{room.roomType}</td>
+
                     <td>
                       <div className="room-occupancy">
                         <span className="room-occupancy-track">
                           <span
                             style={{
-                              width: `${(room.occupied / room.capacity) * 100}%`,
+                              width: `${room.capacity === 0
+                                  ? 0
+                                  : (room.occupied / room.capacity) * 100
+                                }%`,
                             }}
                           />
                         </span>
@@ -358,20 +477,41 @@ function RoomPage() {
                         </span>
                       </div>
                     </td>
+
                     <td>{room.area}㎡</td>
+
                     <td>
-                      <span
+                      <select
                         className={`room-status ${getStatusClass(room.status)}`}
+                        value={room.status}
+                        aria-label={`${room.roomNumber} 객실 상태 변경`}
+                        onChange={(event) =>
+                          handleStatusChange(
+                            room,
+                            event.target.value as Room["status"]
+                          )
+                        }
                       >
-                        {room.status}
-                      </span>
+                        <option value="공실">공실</option>
+                        <option value="사용 중">사용 중</option>
+                        <option value="점검 중">점검 중</option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(room)}
+                      >
+                        수정
+                      </button>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="room-empty">
-                    검색 조건에 맞는 객실이 없습니다.
+                  <td colSpan={7} className="room-empty">
+                    조건에 맞는 객실이 없습니다.
                   </td>
                 </tr>
               )}
@@ -383,7 +523,7 @@ function RoomPage() {
       {isModalOpen && (
         <div
           className="room-modal-backdrop"
-          onClick={() => setIsModalOpen(false)}
+          onClick={closeModal}
         >
           <form
             className="room-modal"
@@ -392,13 +532,16 @@ function RoomPage() {
           >
             <div className="room-modal-heading">
               <div>
-                <span className="room-eyebrow">NEW ROOM</span>
-                <h2>객실 등록</h2>
+                <span className="room-eyebrow">
+                  {editingRoom ? "EDIT ROOM" : "NEW ROOM"}
+                </span>
+                <h2>{editingRoom ? "객실 정보 수정" : "객실 등록"}</h2>
               </div>
+
               <button
                 type="button"
                 className="room-close-button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
                 aria-label="닫기"
               >
                 ×
@@ -496,16 +639,58 @@ function RoomPage() {
               </select>
             </label>
 
+            <div className="room-form-row">
+              <label>
+                X 좌표
+                <input
+                  type="number"
+                  step="0.1"
+                  required
+                  value={form.positionX}
+                  onChange={(event) =>
+                    setForm({ ...form, positionX: event.target.value })
+                  }
+                />
+              </label>
+
+              <label>
+                Y 좌표
+                <input
+                  type="number"
+                  step="0.1"
+                  required
+                  value={form.positionY}
+                  onChange={(event) =>
+                    setForm({ ...form, positionY: event.target.value })
+                  }
+                />
+              </label>
+
+              <label>
+                Z 좌표
+                <input
+                  type="number"
+                  step="0.1"
+                  required
+                  value={form.positionZ}
+                  onChange={(event) =>
+                    setForm({ ...form, positionZ: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+
             <div className="room-modal-actions">
               <button
                 type="button"
                 className="room-cancel-button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
               >
                 취소
               </button>
+
               <button type="submit" className="room-primary-button">
-                등록하기
+                {editingRoom ? "수정하기" : "등록하기"}
               </button>
             </div>
           </form>

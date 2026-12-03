@@ -8,6 +8,7 @@ import type { Resident } from "../types/resident";
 
 type HealthRecord = {
   id: number;
+  residentId: number;
   residentName: string;
   roomNumber: string;
   measurementType: string;
@@ -16,7 +17,14 @@ type HealthRecord = {
   recordedAt: string;
   memo: string;
 };
-
+type HealthForm = {
+  residentId: number | "";
+  measurementType: string;
+  measurementValue: string;
+  measurementUnit: string;
+  recordedAt: string;
+  memo: string;
+};
 
 const measurementTypes = [
   "혈압",
@@ -52,7 +60,7 @@ function HealthPage() {
         if (data.length > 0) {
           setForm((previous) => ({
             ...previous,
-            residentName: data[0].name,
+            residentId: data[0].id,
           }));
         }
       } catch (error) {
@@ -63,8 +71,8 @@ function HealthPage() {
     loadResidents();
   }, [])
 
-  const [form, setForm] = useState({
-    residentName: "김민수",
+  const [form, setForm] = useState<HealthForm>({
+    residentId: "",
     measurementType: "혈압",
     measurementValue: "",
     measurementUnit: "mmHg",
@@ -78,6 +86,7 @@ function HealthPage() {
         const data = await getHealthRecords();
         const mappedRecords: HealthRecord[] = data.map((record) => ({
           id: record.id,
+          residentId: record.resident?.id ?? 0,
           residentName: record.resident?.name ?? "입주민 정보 없음",
           roomNumber: record.resident?.roomNumber ?? "-",
           measurementType: record.measurementType,
@@ -122,7 +131,7 @@ function HealthPage() {
   ).length;
 
   const residentCount = new Set(
-    records.map((record) => record.residentName)
+    records.map((record) => record.residentId).filter((id) => id > 0)
   ).size;
 
   const bloodPressureCount = records.filter(
@@ -152,10 +161,10 @@ function HealthPage() {
     event.preventDefault();
 
     const resident = residentOptions.find(
-      (item) => item.name === form.residentName
+      (item) => item.id === form.residentId
     );
 
-    if (!resident) {
+    if (!editingRecord && !resident) {
       alert("입주민을 선택해 주세요.");
       return;
     }
@@ -190,6 +199,7 @@ function HealthPage() {
 
         const updatedViewRecord: HealthRecord = {
           id: updatedRecord.id,
+          residentId: updatedRecord.resident?.id ?? editingRecord.residentId,
           residentName: updatedRecord.resident?.name ?? editingRecord.residentName,
           roomNumber: updatedRecord.resident?.roomNumber ?? editingRecord.roomNumber,
           measurementType: updatedRecord.measurementType,
@@ -205,14 +215,18 @@ function HealthPage() {
           )
         );
       } else {
-        // 신규 건강 기록 등록
+        if (!resident) {
+          alert("입주민을 선택해 주세요.");
+          return;
+        }
+
         const savedRecord = await createHealthRecord(
           resident.id,
           requestData
         );
-
         const newRecord: HealthRecord = {
           id: savedRecord.id,
+          residentId: savedRecord.resident?.id ?? resident.id,
           residentName: resident.name,
           roomNumber: resident.roomNumber ?? "-",
           measurementType: savedRecord.measurementType,
@@ -230,7 +244,7 @@ function HealthPage() {
       setDateFilter("");
 
       setForm({
-        residentName: residentOptions[0]?.name ?? "",
+        residentId: residentOptions[0]?.id ?? "",
         measurementType: "혈압",
         measurementValue: "",
         measurementUnit: "mmHg",
@@ -283,18 +297,18 @@ function HealthPage() {
         <button
           className="health-primary-button"
           onClick={() => {
-          setEditingRecord(null);
-          
-          setForm({
-            residentName: residentOptions[0]?.name ?? "",
-            measurementType:"혈압",
-            measurementValue:"",
-            measurementUnit:"mmHg",
-            recordedAt:getLocalDate(),
-            memo:"",
-          }),
-          setIsModalOpen(true);
-        }}
+            setEditingRecord(null);
+
+            setForm({
+              residentId: residentOptions[0]?.id ?? "",
+              measurementType: "혈압",
+              measurementValue: "",
+              measurementUnit: "mmHg",
+              recordedAt: getLocalDate(),
+              memo: "",
+            }),
+              setIsModalOpen(true);
+          }}
         >
           <span>＋</span> 건강 기록 등록
         </button>
@@ -436,7 +450,7 @@ function HealthPage() {
                       <button type="button" onClick={() => {
                         setEditingRecord(record);
                         setForm({
-                          residentName: record.residentName,
+                          residentId: record.residentId,
                           measurementType: record.measurementType,
                           measurementValue: record.measurementValue,
                           measurementUnit: record.measurementUnit,
@@ -482,7 +496,7 @@ function HealthPage() {
                 <span className="health-eyebrow">
                   {editingRecord ? "EDIT HEALTH RECORD" : "NEW HEALTH RECORD"}
                 </span>
-                <h2>{editingRecord ? "건강 기록 수정":"건강 기록 등록"}</h2>
+                <h2>{editingRecord ? "건강 기록 수정" : "건강 기록 등록"}</h2>
               </div>
               <button
                 type="button"
@@ -497,15 +511,25 @@ function HealthPage() {
             <label>
               입주민
               <select
-                value={form.residentName}
+                required
+                value={form.residentId}
                 disabled={!!editingRecord}
                 onChange={(event) =>
-                  setForm({ ...form, residentName: event.target.value })
+                  setForm({
+                    ...form,
+                    residentId: event.target.value
+                      ? Number(event.target.value)
+                      : "",
+                  })
                 }
               >
+                <option value="">입주민을 선택해 주세요</option>
+
                 {residentOptions.map((resident) => (
-                  <option key={resident.id} value={resident.name}>
-                    {resident.name} ({resident.roomNumber ?? "객실 미배정"})
+                  <option key={resident.id} value={resident.id}>
+                    {resident.name} (
+                    {resident.roomNumber ?? "객실 미배정"} · #{resident.id}
+                    )
                   </option>
                 ))}
               </select>
@@ -594,7 +618,7 @@ function HealthPage() {
                 취소
               </button>
               <button type="submit" className="health-primary-button">
-                {editingRecord ? "수정하기":"등록하기"}
+                {editingRecord ? "수정하기" : "등록하기"}
               </button>
             </div>
           </form>

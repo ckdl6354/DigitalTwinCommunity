@@ -53,3 +53,9 @@ export const updateCareRequestStatus = async (
   );
   return response.data;
 };
+
+export const deleteCareRequest = async (
+  id: number
+): Promise<void> => {
+  await api.delete(`/careRequest/${id}`);
+};

@@ -54,6 +54,24 @@ function FacilityPage() {
     positionY: "0",
     positionZ: "0",
   });
+    const resetForm = () => {
+    setForm({
+      facilityName: "",
+      facilityType: "식당",
+      floor: "1",
+      status: "정상 운영",
+      positionX: "0",
+      positionY: "0",
+      positionZ: "0",
+    });
+
+    setEditingFacility(null);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    resetForm();
+  };
 
   const normalCount = facilities.filter(
     (facility) => facility.status === "정상 운영"
@@ -103,6 +121,12 @@ function FacilityPage() {
   const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    const floor = Number(form.floor);
+
+    if (!Number.isInteger(floor) || floor < 1 || floor > 5) {
+      alert("설치 층을 선택해 주세요.");
+      return;
+    }
     const facilityName = form.facilityName.trim();
 
     if(!facilityName){
@@ -113,7 +137,7 @@ function FacilityPage() {
     const newFacility: FacilityCreateRequest = {
       facilityName,
       facilityType:form.facilityType,
-      floor:Number(form.floor),
+      floor,
       status:form.status,
       positionX:Number(form.positionX),
       positionY:Number(form.positionY),
@@ -181,7 +205,7 @@ function FacilityPage() {
 
         <button
           className="facility-primary-button"
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {resetForm(); setIsModalOpen(true)}}
         >
           <span>＋</span> 시설 등록
         </button>
@@ -436,7 +460,7 @@ function FacilityPage() {
       {isModalOpen && (
         <div
           className="facility-modal-backdrop"
-          onClick={() => setIsModalOpen(false)}
+          onClick={closeModal}
         >
           <form
             className="facility-modal"
@@ -445,13 +469,15 @@ function FacilityPage() {
           >
             <div className="facility-modal-heading">
               <div>
-                <span className="facility-eyebrow">NEW FACILITY</span>
-                <h2>시설 등록</h2>
+                <span className="facility-eyebrow">
+                {editingFacility ? "EDIT FACILITY": "NEW FACILITY"}
+                </span>
+                <h2>{editingFacility ? "시설 정보 수정":"시설 등록"}</h2>
               </div>
               <button
                 type="button"
                 className="facility-close-button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
                 aria-label="닫기"
               >
                 ×
@@ -489,6 +515,7 @@ function FacilityPage() {
               <label>
                 설치 층
                 <select
+                 required
                   value={form.floor}
                   onChange={(event) =>
                     setForm({ ...form, floor: event.target.value })
@@ -567,12 +594,12 @@ function FacilityPage() {
               <button
                 type="button"
                 className="facility-cancel-button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
               >
                 취소
               </button>
               <button type="submit" className="facility-primary-button">
-                등록하기
+                {editingFacility ? "수정하기" : "등록하기"}
               </button>
             </div>
           </form>

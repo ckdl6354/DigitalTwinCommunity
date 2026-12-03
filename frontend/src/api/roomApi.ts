@@ -10,6 +10,10 @@ export interface Room {
   area: number;
   capacity: number;
   occupied: number;
+    // 3D 디지털 트윈 공간 좌표
+  positionX: number | null;
+  positionY: number | null;
+  positionZ: number | null;
 }
 // 화면에서 사용하는 객실 데이터
 export interface RoomWithOccupancy extends Room {
@@ -23,6 +27,9 @@ export interface RoomCreateRequest {
   status: string;
   area: number;
   capacity: number;
+  positionX?: number | null;
+  positionY?: number | null;
+  positionZ?: number | null;
 }
 
 export const getRooms = async (): Promise<Room[]> => {

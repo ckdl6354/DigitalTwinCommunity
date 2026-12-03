@@ -16,6 +16,8 @@ import { getFacilities } from "./api/facilityApi";
 import type { Facility } from "./api/facilityApi";
 import { getCareRequests } from "./api/careRequestApi";
 import type { CareRequest as CareRequestApiData } from "./api/careRequestApi";
+import { lazy, Suspense } from "react";
+const DigitalTwinPage = lazy(() => import("./pages/DigitalTwinPage"));
 
 
 function App() {
@@ -534,6 +536,10 @@ function App() {
             <span>Dashboard · Live Database</span>
           </footer>
         </>
+        ) : activeMenu === "digitalTwin" ? (
+          <Suspense fallback={<div>3D 디지털 트윈을 불러오는 중...</div>}>
+          <DigitalTwinPage />
+          </Suspense>
         ) : activeMenu === "residents" ? (
         <ResidentPage />
         ) : activeMenu === "rooms" ? (

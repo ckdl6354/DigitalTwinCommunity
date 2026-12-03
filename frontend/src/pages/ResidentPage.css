@@ -374,3 +374,46 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.resident-form-error {
+  padding: 11px 13px;
+  border: 1px solid #f0d5d5;
+  border-radius: 8px;
+  color: #b34d4d;
+  background: #fff4f4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.resident-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.resident-edit-button,
+.resident-delete-button {
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resident-edit-button {
+  border: 1px solid #dce9df;
+  color: #38684c;
+  background: #f1f6f2;
+}
+
+.resident-delete-button {
+  border: 1px solid #f0dddd;
+  color: #b45a5a;
+  background: #fff5f5;
+}
+
+.resident-edit-button:hover {
+  background: #e5f0e7;
+}
+
+.resident-delete-button:hover {
+  background: #fceaea;
+}

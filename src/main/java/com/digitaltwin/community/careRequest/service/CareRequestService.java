@@ -12,4 +12,5 @@ public interface CareRequestService {
     List<CareRequestEntity> findByStatus(String status);
     List<CareRequestEntity> findByPriority(String priority);
     CareRequestEntity updateStatus(Long id, String newStatus);
+    void delete(Long id);
 }

@@ -1,11 +1,13 @@
 
 export type MenuId =
   | "dashboard"
+  | "digitalTwin"
   | "residents"
   | "rooms"
   | "facilities"
   | "health"
   | "care";
+
 
 type NavItem = {
   id: MenuId;
@@ -15,6 +17,7 @@ type NavItem = {
 
 export const navItems: NavItem[] = [
   { id: "dashboard", icon: "▦", label: "통합 관제" },
+  { id: "digitalTwin", icon: "◈", label: "3D 디지털 트윈" },
   { id: "residents", icon: "♙", label: "입주민 관리" },
   { id: "rooms", icon: "▤", label: "객실 관리" },
   { id: "facilities", icon: "⌂", label: "시설 관리" },

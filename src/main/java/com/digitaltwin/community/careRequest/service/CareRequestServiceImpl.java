@@ -154,4 +154,10 @@ public class CareRequestServiceImpl implements CareRequestService {
 			throw new IllegalArgumentException("요청 종류, 요청 내용, 우선순위는 필수입니다.");
 		}
 	}
+
+	@Override
+	public void delete(Long id) {	
+		CareRequestEntity request = careRequestRepository.findById(id).orElseThrow(()->new IllegalArgumentException("돌봄 요청을 찾을 수 없습니다."));
+		careRequestRepository.delete(request);
+	}
 }

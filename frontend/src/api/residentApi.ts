@@ -18,3 +18,17 @@ export const createResident = async (
   const response = await api.post<Resident>("/residents", data);
   return response.data;
 };
+
+export const updateResident = async (
+  id: number,
+  data: ResidentCreateRequest): Promise<Resident> => {
+  const response = await api.put<Resident>(
+    `/residents/${id}`,
+    data
+  );
+  return response.data;
+};
+export const deleteResident = async (
+  id: number): Promise<void> => {
+  await api.delete(`/residents/${id}`);
+};
