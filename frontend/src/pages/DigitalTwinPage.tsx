@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState,useCallback } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Facility } from "../api/facilityApi";
 import "./DigitalTwinPage.css";
 import { createResidentSimulation } from "../api/residentSimulation";
-import {getRooms,getRoomOccupancy} from "../api/roomApi";
+import { getRooms, getRoomOccupancy } from "../api/roomApi";
 import { getFacilities } from "../api/facilityApi";
 import type { RoomWithOccupancy } from "../api/roomApi";
 
@@ -26,63 +26,80 @@ type TwinItem = {
 
 function DigitalTwinPage() {
   const mountRef = useRef<HTMLDivElement>(null);
-
+  const cameraRef = useRef<THREE.OrthographicCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
   const [rooms, setRooms] = useState<RoomWithOccupancy[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [floorFilter, setFloorFilter] = useState("전체");
   const [selectedItem, setSelectedItem] = useState<TwinItem | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const isMountedRef = useRef(false);
 
-  // 객실 및 시설 데이터 조회
-  useEffect(() => {
-    let isMounted = true;
+  // 컴포넌트 마운트 상태 관리
+useEffect(() => {
+  isMountedRef.current = true;
 
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  return () => {
+    isMountedRef.current = false;
+  };
+}, []);
 
-        const [roomData, facilityData] = await Promise.all([
-          getRooms(),
-          getFacilities(),
-        ]);
+// 객실 및 시설 데이터 조회 및 새로고침
+const loadData = useCallback(async (initialLoad = false) => {
+  if (initialLoad) {
+    setLoading(true);
+  } else {
+    setRefreshing(true);
+  }
 
-        const roomsWithOccupancy = await Promise.all(
-          roomData.map(async (room) => {
-            try {
-              const occupied = await getRoomOccupancy(room.id);
-              return { ...room, occupied };
-            } catch {
-              return { ...room, occupied: 0 };
-            }
-          })
-        );
+  setError("");
 
-        if (isMounted) {
-          setRooms(roomsWithOccupancy);
-          setFacilities(facilityData);
+  try {
+    const [roomData, facilityData] = await Promise.all([
+      getRooms(),
+      getFacilities(),
+    ]);
+
+    const roomsWithOccupancy = await Promise.all(
+      roomData.map(async (room) => {
+        try {
+          const occupied = await getRoomOccupancy(room.id);
+          return { ...room, occupied };
+        } catch {
+          return { ...room, occupied: 0 };
         }
-      } catch (err) {
-        console.error("디지털 트윈 데이터 조회 실패:", err);
+      })
+    );
 
-        if (isMounted) {
-          setError("객실 또는 시설 데이터를 불러오지 못했습니다.");
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
+    if (!isMountedRef.current) return;
 
-    void loadData();
+    setRooms(roomsWithOccupancy);
+    setFacilities(facilityData);
+    setLastUpdated(new Date());
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-    
+  } catch (err) {
+    console.error("디지털 트윈 데이터 조회 실패:", err);
+
+    if (isMountedRef.current) {
+      setError("객실 또는 시설 데이터를 불러오지 못했습니다.");
+    }
+
+  } finally {
+    if (isMountedRef.current) {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }
+}, []);
+
+// 최초 진입 시 데이터 조회
+useEffect(() => {
+  void loadData(true);
+}, [loadData]);
+
   // Three.js Pixel Art Silver Town
   useEffect(() => {
     const container = mountRef.current;
@@ -127,7 +144,8 @@ function DigitalTwinPage() {
       alpha: false,
     });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)
+);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor("#e3e8f0");
 
@@ -167,6 +185,8 @@ function DigitalTwinPage() {
       renderer.domElement
     );
 
+    cameraRef.current = camera;
+    controlsRef.current = controls;
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.target.set(0, targetY, 0);
@@ -188,7 +208,7 @@ function DigitalTwinPage() {
     scene.add(sun);
 
     // 반복 도형과 재질 재사용
-    const geometryCache = new Map<string, THREE.BoxGeometry>();
+    const geometryCache = new Map<string, THREE.BufferGeometry>();
     const materialCache = new Map<string, THREE.MeshLambertMaterial>();
 
     const getGeometry = (size: [number, number, number]) => {
@@ -240,55 +260,55 @@ function DigitalTwinPage() {
       return mesh;
     };
     // 픽셀 스타일 이름표
-        const addLabel = (
-  parent: THREE.Object3D,
-  text: string,
-  pos: [number, number, number],
-  width = 4
-) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 128;
+    const addLabel = (
+      parent: THREE.Object3D,
+      text: string,
+      pos: [number, number, number],
+      width = 4
+    ) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
 
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-  ctx.clearRect(0, 0, 512, 128);
+      ctx.clearRect(0, 0, 512, 128);
 
-  ctx.fillStyle = "#fffdf3";
-  ctx.fillRect(4, 4, 504, 120);
+      ctx.fillStyle = "#fffdf3";
+      ctx.fillRect(4, 4, 504, 120);
 
-  ctx.fillStyle = "#788daa";
-  ctx.fillRect(4, 4, 504, 9);
+      ctx.fillStyle = "#788daa";
+      ctx.fillRect(4, 4, 504, 9);
 
-  ctx.fillStyle = "#364356";
-  ctx.font = 'bold 48px "Malgun Gothic", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+      ctx.fillStyle = "#364356";
+      ctx.font = 'bold 48px "Malgun Gothic", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
-  ctx.fillText(text, 256, 70, 470);
+      ctx.fillText(text, 256, 70, 470);
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.magFilter = THREE.LinearFilter;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
 
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      depthTest: false,
-    })
-  );
+      const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          depthTest: false,
+        })
+      );
 
-  sprite.position.set(...pos);
-  sprite.scale.set(width, width * 0.25, 1);
+      sprite.position.set(...pos);
+      sprite.scale.set(width, width * 0.25, 1);
 
-  parent.add(sprite);
-};
+      parent.add(sprite);
+    };
 
-        // 선택 가능한 객체 목록
-        const selectableObjects: THREE.Mesh[] = [];
+    // 선택 가능한 객체 목록
+    const selectableObjects: THREE.Mesh[] = [];
 
 
     // ------------------------------------------------
@@ -623,31 +643,121 @@ function DigitalTwinPage() {
       block(group, [0.2, 2.5, 6], [-2.65, 1.5, 0], "#e9dfca");
       block(group, [0.2, 2.5, 6], [2.65, 1.5, 0], "#e9dfca");
 
-      // 식당
+      // 시설별 픽셀 아트 인테리어
+
+      // 식당 / 카페
       if (/식당|카페|식음|dining|cafe/i.test(type)) {
-        [-1.3, 1.3].forEach((tx) => {
-          block(group, [1.5, 0.18, 1.2], [tx, 1, 0], "#bc9873");
-          block(group, [0.65, 0.55, 0.65], [tx, 0.6, -1], "#8293ab");
-          block(group, [0.65, 0.55, 0.65], [tx, 0.6, 1.4], "#8293ab");
+
+        // 식탁 2개
+        [-1.25, 1.25].forEach((tx) => {
+          block(group, [1.5, 0.18, 1.1], [tx, 1.05, -0.3], "#b99670");
+
+          // 식탁 다리
+          block(group, [0.13, 0.8, 0.13], [tx - 0.5, 0.55, -0.3], "#927657");
+          block(group, [0.13, 0.8, 0.13], [tx + 0.5, 0.55, -0.3], "#927657");
+
+          // 의자
+          [-1.1, 1.1].forEach((cz) => {
+            block(group, [0.65, 0.55, 0.65], [tx, 0.65, -0.3 + cz], "#82aaa0");
+            block(group, [0.65, 0.7, 0.16], [tx, 1.0, -0.65 + cz], "#82aaa0");
+          });
         });
+
+        // 배식대
+        block(group, [3.8, 1.0, 0.65], [0, 0.85, -2.25], "#d9c3a0");
+        block(group, [3.9, 0.15, 0.75], [0, 1.4, -2.25], "#a5bdb0");
+
+        // 메뉴판
+        block(group, [1.7, 1.0, 0.12], [0, 2.0, -2.8], "#719d91");
+
+        // 식물 장식
+        block(group, [0.45, 0.6, 0.45], [-2.0, 0.55, -2.2], "#75a978");
       }
-      // 휴게실
+
+      // 휴게실 / 라운지
       else if (/휴게|라운지|lounge|rest/i.test(type)) {
-        block(group, [3, 0.7, 1], [0, 0.7, -1], "#8293ab");
-        block(group, [3, 0.8, 0.2], [0, 1, -1.5], "#687b95");
-        block(group, [1.2, 0.35, 0.8], [0, 0.9, 0.7], "#bd9c77");
+
+        // 소파
+        block(group, [3.2, 0.65, 1.0], [0, 0.75, -1.25], "#8fb4ae");
+        block(group, [3.2, 0.85, 0.2], [0, 1.15, -1.7], "#719e98");
+        block(group, [0.25, 0.8, 1.0], [-1.5, 0.85, -1.25], "#719e98");
+        block(group, [0.25, 0.8, 1.0], [1.5, 0.85, -1.25], "#719e98");
+
+        // 쿠션
+        block(group, [0.75, 0.16, 0.55], [-0.85, 1.13, -1.15], "#f0d7ab");
+        block(group, [0.75, 0.16, 0.55], [0.85, 1.13, -1.15], "#e6b6a6");
+
+        // 테이블
+        block(group, [1.8, 0.18, 1.0], [0, 0.75, 0.7], "#c1a17e");
+        block(group, [0.15, 0.55, 0.15], [-0.7, 0.4, 0.7], "#927657");
+        block(group, [0.15, 0.55, 0.15], [0.7, 0.4, 0.7], "#927657");
+
+        // TV와 TV장
+        block(group, [2.2, 1.3, 0.15], [0, 1.55, -2.75], "#526c75");
+        block(group, [2.5, 0.55, 0.55], [0, 0.55, -2.35], "#c3aa86");
+
+        // 화분
+        block(group, [0.5, 0.6, 0.5], [-2.0, 0.55, 1.8], "#b68e70");
+        block(group, [0.75, 0.8, 0.75], [-2.0, 1.2, 1.8], "#79a77c");
       }
-      // 운동 및 재활
+
+      // 운동시설 / 재활실
       else if (/운동|재활|체력|헬스|gym|fitness/i.test(type)) {
-        block(group, [2.8, 0.3, 2], [0, 0.5, 0], "#9ab6bb");
-        block(group, [0.3, 1.2, 0.3], [-1, 1.1, -0.8], "#718e98");
-        block(group, [0.3, 1.2, 0.3], [1, 1.1, -0.8], "#718e98");
+
+        // 운동 매트
+        block(group, [3.8, 0.12, 2.2], [0, 0.38, 0.2], "#a7c6c2");
+
+        // 재활 운동용 지지대
+        block(group, [0.15, 1.6, 0.15], [-1.65, 1.15, -1.7], "#8a9c9b");
+        block(group, [0.15, 1.6, 0.15], [1.65, 1.15, -1.7], "#8a9c9b");
+        block(group, [3.4, 0.15, 0.15], [0, 1.9, -1.7], "#8a9c9b");
+
+        // 운동기구
+        block(group, [0.8, 0.4, 1.5], [-1.1, 0.9, 1.4], "#719aa0");
+        block(group, [0.2, 1.5, 0.2], [-1.1, 1.8, 1.4], "#718e98");
+        block(group, [1.4, 0.18, 0.18], [-1.1, 2.5, 1.4], "#718e98");
+
+        // 재활용 의자
+        block(group, [0.9, 0.25, 0.9], [1.2, 0.75, 0.9], "#c7a77e");
+        block(group, [0.9, 0.8, 0.15], [1.2, 1.15, 1.3], "#c7a77e");
       }
-      // 일반 시설
+
+      // 의료 / 간호 / 진료실
+      else if (/의료|간호|진료|치료|병원|상담|health|medical|clinic/i.test(type)) {
+
+        // 진료 침대
+        block(group, [1.5, 0.45, 2.6], [-1.0, 0.65, 0.2], "#dce8e2");
+        block(group, [1.5, 0.15, 2.3], [-1.0, 0.95, 0.2], "#ffffff");
+        block(group, [1.5, 0.85, 0.18], [-1.0, 1.25, -1.1], "#91bcb3");
+
+        // 의료 장비
+        block(group, [0.85, 1.5, 0.6], [1.65, 1.15, -1.7], "#e2e9e6");
+        block(group, [0.5, 0.35, 0.12], [1.65, 1.55, -1.37], "#75aaa2");
+
+        // 책상
+        block(group, [1.7, 0.18, 0.85], [1.2, 1.05, 1.65], "#c1a17e");
+
+        // 의자
+        block(group, [0.8, 0.25, 0.8], [1.2, 0.65, 2.4], "#82aaa0");
+        block(group, [0.8, 0.7, 0.15], [1.2, 1.0, 2.75], "#82aaa0");
+      }
+
+      // 그 외 일반 공용시설
       else {
-        block(group, [2.8, 0.9, 0.9], [0, 0.8, -1.5], "#c3a47f");
-        block(group, [0.9, 0.65, 0.8], [-1, 0.65, 0.8], "#8293ab");
-        block(group, [0.9, 0.65, 0.8], [1, 0.65, 0.8], "#8293ab");
+
+        // 안내 데스크
+        block(group, [2.8, 0.95, 0.9], [0, 0.85, -1.7], "#c5a782");
+        block(group, [2.9, 0.15, 1.0], [0, 1.4, -1.7], "#e4d3b5");
+
+        // 안내 모니터
+        block(group, [1.1, 0.65, 0.12], [0, 1.85, -2.1], "#718f91");
+
+        // 대기용 소파
+        block(group, [1.0, 0.7, 0.85], [-1.1, 0.7, 0.8], "#86aaa1");
+        block(group, [1.0, 0.7, 0.85], [1.1, 0.7, 0.8], "#86aaa1");
+
+        // 테이블
+        block(group, [1.2, 0.15, 0.8], [0, 0.75, 1.9], "#c3a47f");
       }
 
       // 시설 상태 표시
@@ -700,7 +810,7 @@ function DigitalTwinPage() {
       scene.add(new THREE.Mesh(merged, material));
       geometryCache.set(
         `merged-${merged.uuid}`,
-        merged as THREE.BoxGeometry
+        merged
       );
     });
 
@@ -709,22 +819,22 @@ function DigitalTwinPage() {
     // ------------------------------------------------
 
     const simulation = createResidentSimulation({
-      scene,
-      block,
-      floors,
-      floorGap,
-      places: selectableObjects.map((object) => {
-        const item = object.userData.twinItem as TwinItem;
-        return {
-          kind: item.kind === "객실" ? "room" : "facility",
-          floor: item.floor,
-          x: item.positionX,
-          z: item.positionZ,
-          status: item.status,
-          occupied: item.occupied ?? 0,
-        };
-      }),
-    });
+        scene,
+        block,
+        floors,
+        floorGap,
+        places: selectableObjects.map((object) => {
+          const item = object.userData.twinItem as TwinItem;
+          return {
+            kind: item.kind === "객실" ? "room" : "facility",
+            floor: item.floor,
+            x: item.positionX,
+            z: item.positionZ,
+            status: item.status,
+            occupied: item.occupied ?? 0,
+          };
+        }),
+      });
 
     // ------------------------------------------------
     // 6. 마우스로 객실 및 시설 선택
@@ -764,26 +874,22 @@ function DigitalTwinPage() {
     resizeObserver.observe(container);
 
     let animationId = 0;
+    let lastTime = 0;
 
-    let lastTime = performance.now();
-
-    const animate = () => {
+    const animate = (now: number) => {
       animationId = requestAnimationFrame(animate);
 
-      const now = performance.now();
-      // 초당 30번만 그려서 부하 줄이기
-      if (now - lastTime < 1000 / 31) return;
+      // 초당 최대 약 30프레임
+      if (now - lastTime < 1000 / 30) return;
 
-      // 탭을 벗어났다 돌아와도 순간이동하지 않도록 제한
-      const delta = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      simulation.update(delta);
+      // 카메라 조작 및 화면 렌더링
       controls.update();
       renderer.render(scene, camera);
     };
 
-    animate();
+    animationId = requestAnimationFrame(animate);
 
     // 정리
     return () => {
@@ -796,6 +902,9 @@ function DigitalTwinPage() {
       );
 
       controls.dispose();
+      simulation.dispose();
+      cameraRef.current = null;
+      controlsRef.current = null;
 
       scene.traverse((object) => {
         if (object instanceof THREE.Sprite) {
@@ -807,17 +916,17 @@ function DigitalTwinPage() {
       geometryCache.forEach((geometry) => geometry.dispose());
       materialCache.forEach((material) => material.dispose());
 
-        selectableObjects.forEach((object) => {
+      selectableObjects.forEach((object) => {
         object.geometry.dispose();
 
         const materials = Array.isArray(object.material)
-            ? object.material
-            : [object.material];
+          ? object.material
+          : [object.material];
 
         materials.forEach((material) => {
-            material.dispose();
+          material.dispose();
         });
-        });
+      });
 
       renderer.dispose();
 
@@ -827,7 +936,7 @@ function DigitalTwinPage() {
     };
   }, [rooms, facilities, floorFilter, loading, error]);
 
-  
+
 
   const occupiedRooms = rooms.filter(
     (room) => room.status === "사용 중"
@@ -840,6 +949,87 @@ function DigitalTwinPage() {
   const maintenanceRooms = rooms.filter(
     (room) => room.status === "점검 중"
   ).length;
+  // 카메라 확대
+  const zoomIn = () => {
+    const camera = cameraRef.current;
+    if (!camera) return;
+
+    camera.zoom = Math.min(camera.zoom + 0.2, 2.5);
+    camera.updateProjectionMatrix();
+  };
+
+  // 카메라 축소
+  const zoomOut = () => {
+    const camera = cameraRef.current;
+    if (!camera) return;
+
+    camera.zoom = Math.max(camera.zoom - 0.2, 0.6);
+    camera.updateProjectionMatrix();
+  };
+
+  // 카메라 초기화
+  const resetCamera = () => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+
+    if (!camera || !controls) return;
+
+    const targetY =
+      floorFilter === "전체"
+        ? 10
+        : (Number(floorFilter) - 1) * 4.8 + 2;
+
+    camera.position.set(58, targetY + 45, 65);
+    camera.zoom = 1;
+    camera.updateProjectionMatrix();
+
+    controls.target.set(0, targetY, 0);
+    controls.update();
+  };
+
+  // 정면 보기
+  const frontCamera = () => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+
+    if (!camera || !controls) return;
+
+    const targetY =
+      floorFilter === "전체"
+        ? 10
+        : (Number(floorFilter) - 1) * 4.8 + 2;
+
+    camera.position.set(0, targetY + 18, 75);
+    camera.zoom = 1;
+    camera.updateProjectionMatrix();
+
+    controls.target.set(0, targetY, 0);
+    controls.update();
+  };
+
+  // 선택한 객실 또는 시설 중심으로 이동
+  const focusSelectedItem = () => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+
+    if (!camera || !controls || !selectedItem) return;
+
+    const target = new THREE.Vector3(
+      selectedItem.positionX,
+      (selectedItem.floor - 1) * 4.8 +
+      selectedItem.positionY + 1.5,
+      selectedItem.positionZ
+    );
+
+    const offset = camera.position.clone().sub(controls.target);
+
+    camera.position.copy(target.clone().add(offset));
+    controls.target.copy(target);
+    controls.update();
+  };
+
+
+
 
   return (
     <div className="digital-twin-page">
@@ -907,9 +1097,26 @@ function DigitalTwinPage() {
             <h2>실버타운 공간 배치</h2>
             <p>마우스로 회전·확대하고 객실이나 시설을 선택할 수 있습니다.</p>
           </div>
-          <span className="digital-twin-live">
-            LIVE DATA
+              <div className="digital-twin-view-actions">
+          <span className="digital-twin-sync-time">
+            {lastUpdated
+              ? `최근 동기화 ${lastUpdated.toLocaleTimeString("ko-KR")}`
+              : "동기화 대기"}
           </span>
+
+          <span className="digital-twin-live">
+            DB CONNECTED
+          </span>
+
+          <button
+            type="button"
+            className="digital-twin-refresh-button"
+            onClick={() => void loadData(false)}
+            disabled={refreshing || loading}
+          >
+            {refreshing ? "불러오는 중..." : "↻ 데이터 새로고침"}
+          </button>
+        </div>
         </div>
 
         {loading ? (
@@ -921,37 +1128,46 @@ function DigitalTwinPage() {
             {error}
           </div>
         ) : (
-          <div className="digital-twin-canvas" ref={mountRef} />
+          <>
+            <div className="digital-twin-canvas" ref={mountRef} />
+
+            <div className="digital-twin-camera-controls">
+              <div className="digital-twin-camera-group">
+                <span>CAMERA CONTROL</span>
+
+                <button type="button" onClick={zoomOut}>
+                  −
+                </button>
+
+                <button type="button" onClick={zoomIn}>
+                  +
+                </button>
+
+                <button type="button" onClick={resetCamera}>
+                  ◇ 초기화
+                </button>
+              </div>
+
+              <div className="digital-twin-camera-group">
+                <button type="button" onClick={frontCamera}>
+                  정면 보기
+                </button>
+
+                <button type="button" onClick={resetCamera}>
+                  입체 보기
+                </button>
+
+                <button
+                  type="button"
+                  onClick={focusSelectedItem}
+                  disabled={!selectedItem}
+                >
+                  선택 객체 보기
+                </button>
+              </div>
+            </div>
+          </>
         )}
-
-        <div className="digital-twin-legend">
-          <span>
-            <i className="legend-dot room-active" />
-            사용 중
-          </span>
-          <span>
-            <i className="legend-dot room-vacant" />
-            공실
-          </span>
-          <span>
-            <i className="legend-dot room-maintenance" />
-            점검 중
-          </span>
-          <span>
-            <i className="legend-dot facility-stop" />
-            운영 중단 시설
-          </span>
-        </div>
-        <p className="digital-twin-simulation-note">
-        캐릭터 이동은 실제 입주민 위치가 아닌 가상 시뮬레이션입니다.
-        </p>
-      </section>
-
-      <section className="digital-twin-detail-panel">
-        <div>
-          <h2>선택 객체 정보</h2>
-          <p>3D 공간에서 객실 또는 시설을 클릭하면 상세 정보가 표시됩니다.</p>
-        </div>
 
         {selectedItem ? (
           <div className="digital-twin-selected">

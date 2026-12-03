@@ -176,3 +176,116 @@
 .digital-twin-heading { background: #dce4ef; }
 .digital-twin-canvas { border: 3px solid #5b5348; }
 .digital-twin-canvas canvas { image-rendering: auto; }
+/* 3D 카메라 컨트롤 */
+
+.digital-twin-camera-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid #e8eee9;
+  background: #fffdf7;
+}
+
+.digital-twin-camera-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.digital-twin-camera-group > span {
+  margin-right: 8px;
+  color: #8b9a90;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.digital-twin-camera-group button {
+  min-height: 35px;
+  padding: 0 13px;
+  border: 1px solid #dce8df;
+  border-radius: 8px;
+  background: #f7faf6;
+  color: #526f60;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.digital-twin-camera-group button:hover:not(:disabled) {
+  border-color: #8eb9a2;
+  background: #e8f3eb;
+  color: #347b5b;
+}
+
+.digital-twin-camera-group button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .digital-twin-camera-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .digital-twin-camera-group {
+    flex-wrap: wrap;
+  }
+}
+.digital-twin-canvas {
+  overflow: hidden;
+}
+
+.digital-twin-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: auto !important;
+  filter: none !important;
+}
+.digital-twin-view-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.digital-twin-sync-time {
+  color: #89968f;
+  font-size: 11px;
+}
+
+.digital-twin-refresh-button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #d9e8dd;
+  border-radius: 8px;
+  background: #f2f8f3;
+  color: #478466;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.digital-twin-refresh-button:hover:not(:disabled) {
+  background: #e2f1e5;
+  border-color: #9fc9ad;
+}
+
+.digital-twin-refresh-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .digital-twin-view-actions {
+    justify-content: flex-start;
+  }
+}
