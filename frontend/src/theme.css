@@ -1,0 +1,157 @@
+/* SilverLife 실버타운 네이비 + 살구 테마: 기존 CSS 위에 덮어쓰는 파일 */
+.app-shell {
+  --ink: #26374d;
+  --muted: #617189;
+  --line: #dde5f4;
+  --card: #ffffff;
+  --paper: #f5f7fc;
+  --green: #4672d9;
+  --frame: #b9cbee;
+  background: var(--paper);
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+/* 사이드바 */
+.app-shell .sidebar { background: #25365f; }
+.app-shell .brand-mark { border-radius: 6px; background: #cfe6ff; color: #25365f; box-shadow: 3px 3px 0 #0003; }
+.app-shell .brand span { font-size: 10px; color: #c3d8f3; }
+.app-shell .side-label { font-size: 11px; color: #b3cbec; }
+.app-shell .nav-item { min-height: 50px; border-radius: 6px; font-size: 15px; color: #e6f0fc; }
+.app-shell .nav-item.active { background: #ffffff; color: #25365f; font-weight: 700; box-shadow: 4px 4px 0 #0003; }
+.app-shell .nav-item.active .nav-icon { color: #f08a6b; }
+.app-shell .system-card { border-radius: 6px; background: #1f2e52; }
+.app-shell .system-card p, .app-shell .profile-info span { font-size: 12px; color: #c3d6f0; }
+.app-shell .system-card-top, .app-shell .profile-info strong { font-size: 13px; }
+
+/* 상단바와 본문 */
+.app-shell .topbar { background: var(--card); border-bottom: 2px solid var(--line); }
+.app-shell .breadcrumb, .app-shell .today { font-size: 13px; color: var(--muted); }
+
+/* 페이지 제목 배너 */
+.app-shell .resident-heading,
+.app-shell .facility-heading,
+.app-shell .health-heading,
+.app-shell .care-heading,
+.app-shell .room-page-heading,
+.app-shell .page-heading {
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  background: linear-gradient(120deg, #dbe8ff, #eef3ff 60%, #ffe9e0);
+  box-shadow: 5px 5px 0 #b9cbee26;
+}
+.app-shell .page-heading h1, .app-shell [class$="-page"] h1, .app-shell [class$="-heading"] h1 { font-size: 30px; color: var(--ink); }
+.app-shell .page-heading p, .app-shell [class$="-heading"] p { font-size: 15px; color: var(--muted); }
+.app-shell .eyebrow, .app-shell .section-kicker, .app-shell [class$="-eyebrow"] { font-size: 11px; color: var(--green); }
+
+/* 카드와 패널 */
+.app-shell .resident-summary-card,
+.app-shell .room-summary-card,
+.app-shell .facility-summary-card,
+.app-shell .health-summary-card,
+.app-shell .care-summary-card,
+.app-shell .resident-list-panel,
+.app-shell .room-list-panel,
+.app-shell .facility-list-panel,
+.app-shell .health-list-panel,
+.app-shell .care-list-panel,
+.app-shell .stat-card,
+.app-shell .panel,
+.app-shell .care-progress-panel,
+.app-shell .facility-overview-panel,
+.app-shell .health-info-panel,
+.app-shell .room-capacity-panel {
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 5px 5px 0 #b9cbee1a;
+}
+.app-shell .panel-heading h2, .app-shell [class$="-panel"] h2, .app-shell [class$="-heading"] h2 { font-size: 18px; color: var(--ink); }
+.app-shell .stat-label { font-size: 14px; }
+.app-shell .stat-value { font-size: 34px; }
+.app-shell .stat-note, .app-shell .stat-value small { font-size: 13px; color: var(--muted); }
+.app-shell .stat-icon { width: 40px; height: 40px; font-size: 21px; border-radius: 6px; }
+
+/* 버튼 */
+.app-shell .resident-primary-button,
+.app-shell .room-primary-button,
+.app-shell .facility-primary-button,
+.app-shell .health-primary-button,
+.app-shell .care-primary-button,
+.app-shell .primary-button {
+  padding: 12px 20px;
+  border: 2px solid #25365f;
+  border-radius: 6px;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 #25365f55;
+}
+.app-shell button:focus-visible, .app-shell input:focus-visible, .app-shell select:focus-visible, .app-shell textarea:focus-visible { outline: 3px solid #f08a6b; outline-offset: 2px; }
+
+/* 표 */
+.app-shell table th { background: #e5effb; color: var(--ink); font-size: 14px; }
+.app-shell table td { font-size: 14px; color: var(--ink); border-bottom: 1px solid #dfeaf7; }
+.app-shell table tbody tr:hover { background: #f0f7ff; }
+.app-shell table td strong { font-size: 14px; }
+.app-shell table td small { font-size: 12px; }
+.app-shell [class$="-table-wrap"] { overflow-x: auto; }
+
+/* 입력창과 팝업 */
+.app-shell input, .app-shell select, .app-shell textarea { font-size: 14px; border-radius: 6px; }
+.app-shell .resident-modal,
+.app-shell .room-modal,
+.app-shell .facility-modal,
+.app-shell .health-modal,
+.app-shell .care-modal {
+  border: 3px solid var(--frame);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 8px 8px 0 #0003;
+}
+
+/* 대시보드 */
+.app-shell .live-badge, .app-shell .panel-chip, .app-shell .priority, .app-shell .request-status { font-size: 12px; }
+.app-shell .alert-title-row strong { font-size: 14px; }
+.app-shell .alert-content p, .app-shell .alert-title-row span, .app-shell .floor-name, .app-shell .floor-count, .app-shell .twin-legend, .app-shell .floor-footnote, .app-shell .twin-live, .app-shell .text-button { font-size: 12px; }
+.app-shell .progress-track { height: 12px; border-radius: 3px; }
+.app-shell .building-roof { background: #5b93d6; border-color: #356aa8; }
+.app-shell .building-floor { background: #e6f1fd; border-bottom-color: #9dbde0; }
+.app-shell .building-floor:nth-child(even) { background: #d8e9fb; }
+.app-shell .building-side { background: #b5d0ee; border-color: #86abd4; }
+
+@media (max-width: 1100px) {
+  .app-shell .dashboard-grid, .app-shell .bottom-grid { grid-template-columns: 1fr; }
+  .app-shell .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.app-shell .request-table td:first-child strong { font-size: 14px; }
+.app-shell .request-table td:first-child small { font-size: 12px; color: var(--muted); }
+
+/* 파란색 보완: 기존 초록색 요소 */
+.app-shell .live-badge, .app-shell .stat-icon.green { color: #4672d9; background: #e8f2ff; border-color: #dde5f4; }
+.app-shell .progress-fill, .app-shell .legend-dot.occupied { background: #5b9be0; }
+.app-shell .building-floor span.room-occupied { background: #a9cdf5; border-color: #7eabdc; color: #25365f; }
+.app-shell .occupancy-rate, .app-shell .text-button { color: #4672d9; }
+.app-shell .digital-twin-page { background: var(--paper); }
+.app-shell .digital-twin-heading { background: #d3e8ff; }
+.app-shell .digital-twin-eyebrow, .app-shell .digital-twin-live { color: #4672d9; background: #eef6ff; }
+.app-shell .digital-twin-selected-type { background: #4672d9; }
+.app-shell .digital-twin-selected, .app-shell .digital-twin-no-selection, .app-shell .digital-twin-legend span { background: #edf5ff; }
+.app-shell .nav-icon { color: #a9cdf5; }
+.app-shell .stat-label { color: var(--muted); }
+.app-shell .stat-value, .app-shell .breadcrumb strong, .app-shell .request-table td:first-child strong, .app-shell .floor-summary strong { color: var(--ink); }
+
+/* 부드러운 모서리와 그림자, 살구색 포인트 */
+.app-shell :is(.page-heading, [class$="-page"] > [class$="-heading"], .room-page-heading, .stat-card, .panel, [class$="-summary-card"], [class$="-list-panel"], [class$="-modal"]) {
+  border-width: 1px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #25365f14;
+}
+.app-shell :is(.nav-item, .brand-mark, .system-card, [class$="-primary-button"], .primary-button) { border-radius: 12px; }
+.app-shell :is([class$="-primary-button"], .primary-button) { border: 0; background: #4672d9; box-shadow: 0 6px 14px #4672d94d; }
+.app-shell .nav-item.active { box-shadow: inset 4px 0 #f08a6b; }
+.app-shell .brand-mark { background: #ffd9cc; box-shadow: none; }

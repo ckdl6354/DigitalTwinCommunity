@@ -1,6 +1,6 @@
 
 .resident-page {
-  color: #30443a;
+  color: #303844;
 }
 
 .resident-heading {
@@ -12,7 +12,7 @@
 }
 
 .resident-eyebrow {
-  color: #82a18d;
+  color: #828fa1;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.3px;
@@ -27,7 +27,7 @@
 .resident-heading p,
 .resident-list-heading p {
   margin: 0;
-  color: #89958d;
+  color: #898e95;
   font-size: 12px;
 }
 
@@ -40,13 +40,13 @@
   border: 0;
   border-radius: 8px;
   color: #fff;
-  background: #38684c;
+  background: #384c68;
   font-size: 11px;
   font-weight: 600;
 }
 
 .resident-primary-button:hover {
-  background: #2c573e;
+  background: #2c3e57;
 }
 
 .resident-primary-button span {
@@ -65,31 +65,31 @@
   display: grid;
   gap: 12px;
   padding: 18px;
-  border: 1px solid #e9eeea;
+  border: 1px solid #e9ebee;
   border-radius: 12px;
   background: #fff;
 }
 
 .resident-summary article > span {
-  color: #829087;
+  color: #828890;
   font-size: 11px;
 }
 
 .resident-summary strong {
-  color: #30483a;
+  color: #303a48;
   font-size: 25px;
 }
 
 .resident-summary small {
   margin-left: 5px;
-  color: #87948b;
+  color: #878c94;
   font-size: 11px;
   font-weight: 500;
 }
 
 .resident-list-panel {
   padding: 21px;
-  border: 1px solid #e9eeea;
+  border: 1px solid #e9ebee;
   border-radius: 13px;
   background: #fff;
 }
@@ -107,7 +107,7 @@
 }
 
 .resident-total {
-  color: #678b70;
+  color: #67768b;
   font-size: 11px;
   font-weight: 600;
 }
@@ -124,10 +124,10 @@
 .resident-modal select {
   min-height: 39px;
   padding: 0 12px;
-  border: 1px solid #e2e9e3;
+  border: 1px solid #e2e5e9;
   border-radius: 7px;
   outline: none;
-  color: #43564a;
+  color: #434b56;
   background: #fff;
   font: inherit;
   font-size: 11px;
@@ -141,7 +141,7 @@
 .resident-toolbar select:focus,
 .resident-modal input:focus,
 .resident-modal select:focus {
-  border-color: #8db59a;
+  border-color: #8d9eb5;
 }
 
 .resident-table-wrap {
@@ -158,17 +158,17 @@
 
 .resident-table th {
   padding: 13px 12px;
-  border-top: 1px solid #edf0ed;
-  border-bottom: 1px solid #edf0ed;
-  color: #98a39b;
+  border-top: 1px solid #edeef0;
+  border-bottom: 1px solid #edeef0;
+  color: #989da3;
   font-size: 10px;
   font-weight: 500;
 }
 
 .resident-table td {
   padding: 15px 12px;
-  border-bottom: 1px solid #f0f3f0;
-  color: #708077;
+  border-bottom: 1px solid #f0f1f3;
+  color: #707780;
   font-size: 11px;
 }
 
@@ -177,15 +177,15 @@
 }
 
 .resident-name {
-  color: #3d5345;
+  color: #3d4653;
   font-weight: 650;
 }
 
 .care-level {
   padding: 5px 9px;
   border-radius: 5px;
-  color: #66856e;
-  background: #eff5ef;
+  color: #667385;
+  background: #eff2f5;
   font-size: 10px;
 }
 
@@ -197,8 +197,8 @@
 }
 
 .resident-active {
-  color: #548663;
-  background: #edf6ee;
+  color: #546986;
+  background: #edf1f6;
 }
 
 .resident-outing {
@@ -213,7 +213,7 @@
 
 .resident-empty {
   padding: 35px !important;
-  color: #9aa59d !important;
+  color: #9a9fa5 !important;
   text-align: center;
 }
 
@@ -224,7 +224,7 @@
   display: grid;
   place-items: center;
   padding: 18px;
-  background: rgba(22, 42, 32, 0.42);
+  background: rgba(22, 30, 42, 0.42);
 }
 
 .resident-modal {
@@ -232,10 +232,10 @@
   display: grid;
   gap: 15px;
   padding: 25px;
-  border: 1px solid #e7eee8;
+  border: 1px solid #e7eaee;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 18px 60px rgba(20, 50, 33, 0.18);
+  box-shadow: 0 18px 60px rgba(20, 32, 50, 0.18);
 }
 
 .resident-modal-heading {
@@ -247,7 +247,7 @@
 
 .resident-modal-heading h2 {
   margin: 6px 0 0;
-  color: #30443a;
+  color: #303844;
   font-size: 19px;
 }
 
@@ -256,15 +256,15 @@
   height: 31px;
   border: 0;
   border-radius: 7px;
-  color: #7c8a80;
-  background: #f2f5f2;
+  color: #7c828a;
+  background: #f2f3f5;
   font-size: 21px;
 }
 
 .resident-modal label {
   display: grid;
   gap: 7px;
-  color: #627369;
+  color: #626973;
   font-size: 11px;
   font-weight: 600;
 }
@@ -289,9 +289,9 @@
 
 .resident-cancel-button {
   padding: 10px 15px;
-  border: 1px solid #e1e8e2;
+  border: 1px solid #e1e4e8;
   border-radius: 7px;
-  color: #728076;
+  color: #727880;
   background: #fff;
   font-size: 11px;
 }
@@ -367,9 +367,9 @@
   flex-shrink: 0;
   padding: 9px 13px;
   border-radius: 8px;
-  color: #38684c;
-  background: #edf6ef;
-  border: 1px solid #dcebe0;
+  color: #384c68;
+  background: #edf1f6;
+  border: 1px solid #dce2eb;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -399,9 +399,9 @@
 }
 
 .resident-edit-button {
-  border: 1px solid #dce9df;
-  color: #38684c;
-  background: #f1f6f2;
+  border: 1px solid #dce1e9;
+  color: #384c68;
+  background: #f1f3f6;
 }
 
 .resident-delete-button {
@@ -411,7 +411,7 @@
 }
 
 .resident-edit-button:hover {
-  background: #e5f0e7;
+  background: #e5eaf0;
 }
 
 .resident-delete-button:hover {

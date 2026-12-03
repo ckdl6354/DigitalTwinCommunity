@@ -80,7 +80,7 @@ export function createResidentSimulation(options: {
     const shirt =
       role === "staff"
         ? "#8eafd0"
-        : pick(["#e9b47a", "#c99bbd", "#9dbd8a", "#d98f86"]);
+        : pick(["#e9b47a", "#c99bbd", "#8a9fbd", "#d98f86"]);
     const pants = role === "staff" ? "#536d83" : pick(["#7e929f", "#8a7a6b"]);
     const hair =
       role === "staff" ? "#55463e" : pick(["#d8d5cf", "#aaa49c", "#88705b"]);

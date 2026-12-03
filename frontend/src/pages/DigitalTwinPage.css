@@ -1,9 +1,9 @@
 .digital-twin-page {
-  --ink: #3d4a3f;
-  --muted: #7b857a;
+  --ink: #3d424a;
+  --muted: #7a7f85;
   --line: #eadfcb;
   --card: #fffdf8;
-  --green: #5f8f72;
+  --green: #5f738f;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -30,7 +30,7 @@
   gap: 16px;
   padding: 28px 32px;
   border-radius: 24px;
-  background: linear-gradient(120deg, #e4efdc, #fdf0d5 70%, #fbe3d0);
+  background: linear-gradient(120deg, #dce4ef, #fdf0d5 70%, #fbe3d0);
 }
 .digital-twin-eyebrow {
   display: inline-block;
@@ -71,8 +71,8 @@
   background: var(--card);
   box-shadow: 0 6px 18px #7a64400f;
 }
-.digital-twin-summary-card:nth-child(2) { --accent: #5798cf; }
-.digital-twin-summary-card:nth-child(3) { --accent: #53ae88; }
+.digital-twin-summary-card:nth-child(2) { --accent: #3559b5; }
+.digital-twin-summary-card:nth-child(3) { --accent: #6cc3ee; }
 .digital-twin-summary-card:nth-child(4) { --accent: #e5a34e; }
 .digital-twin-summary-card:nth-child(5) { --accent: #d99a8b; }
 .digital-twin-summary-card span { color: var(--muted); font-size: 14px; }
@@ -98,7 +98,7 @@
   flex-shrink: 0;
   padding: 6px 14px;
   border-radius: 999px;
-  background: #e6f1e8;
+  background: #e6ebf1;
   color: var(--green);
   font-size: 12px;
   font-weight: 700;
@@ -110,7 +110,7 @@
   height: 620px;
   overflow: hidden;
   border-radius: 16px;
-  background: #e3eff0;
+  background: #e3e8f0;
 }
 .digital-twin-canvas { cursor: grab; }
 .digital-twin-canvas:active { cursor: grabbing; }
@@ -129,8 +129,8 @@
   font-size: 13px;
 }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
-.room-active { background: #5798cf; }
-.room-vacant { background: #53ae88; }
+.room-active { background: #3559b5; }
+.room-vacant { background: #6cc3ee; }
 .room-maintenance { background: #e5a34e; }
 .facility-stop { background: #d97a78; }
 .digital-twin-page .digital-twin-simulation-note { font-size: 12px; }
@@ -173,6 +173,6 @@
   box-shadow: 5px 5px 0 #5b534833;
 }
 .digital-twin-summary-card { border-top: 8px solid var(--accent); }
-.digital-twin-heading { background: #e4efdc; }
+.digital-twin-heading { background: #dce4ef; }
 .digital-twin-canvas { border: 3px solid #5b5348; }
 .digital-twin-canvas canvas { image-rendering: auto; }

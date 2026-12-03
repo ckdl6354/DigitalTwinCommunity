@@ -1,6 +1,6 @@
 
 .care-page {
-  color: #30443a;
+  color: #303844;
 }
 
 .care-heading {
@@ -12,7 +12,7 @@
 }
 
 .care-eyebrow {
-  color: #82a18d;
+  color: #828fa1;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.3px;
@@ -27,7 +27,7 @@
 .care-heading p,
 .care-list-heading p {
   margin: 0;
-  color: #89958d;
+  color: #898e95;
   font-size: 12px;
 }
 
@@ -40,14 +40,14 @@
   border: 0;
   border-radius: 8px;
   color: #fff;
-  background: #38684c;
+  background: #384c68;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .care-primary-button:hover {
-  background: #2c573e;
+  background: #2c3e57;
 }
 
 .care-primary-button span {
@@ -63,7 +63,7 @@
 
 .care-summary-card {
   padding: 17px 18px;
-  border: 1px solid #e9eeea;
+  border: 1px solid #e9ebee;
   border-radius: 12px;
   background: #fff;
 }
@@ -72,7 +72,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #829087;
+  color: #828890;
   font-size: 11px;
   font-weight: 600;
 }
@@ -87,8 +87,8 @@
 }
 
 .care-icon.green {
-  color: #4b9363;
-  background: #eaf5ec;
+  color: #4b6993;
+  background: #eaeff5;
 }
 
 .care-icon.orange {
@@ -109,7 +109,7 @@
 .care-summary-card > strong {
   display: block;
   margin-top: 12px;
-  color: #30483a;
+  color: #303a48;
   font-size: 26px;
   font-weight: 750;
   letter-spacing: -1px;
@@ -117,14 +117,14 @@
 
 .care-summary-card > strong small {
   margin-left: 5px;
-  color: #87948b;
+  color: #878c94;
   font-size: 11px;
   font-weight: 500;
 }
 
 .care-summary-card > p {
   margin: 5px 0 0;
-  color: #9aa59e;
+  color: #9a9fa5;
   font-size: 10px;
 }
 
@@ -132,7 +132,7 @@
 .care-list-panel {
   margin-bottom: 17px;
   padding: 20px 21px;
-  border: 1px solid #e9eeea;
+  border: 1px solid #e9ebee;
   border-radius: 13px;
   background: #fff;
 }
@@ -152,12 +152,12 @@
 .care-progress-heading h2,
 .care-list-heading h2 {
   margin: 6px 0 0;
-  color: #30443a;
+  color: #303844;
   font-size: 15px;
 }
 
 .care-completed-label {
-  color: #5c8968;
+  color: #5c6f89;
   font-size: 11px;
   font-weight: 600;
 }
@@ -168,7 +168,7 @@
   height: 11px;
   overflow: hidden;
   border-radius: 10px;
-  background: #edf1ed;
+  background: #edeff1;
 }
 
 .care-progress-received {
@@ -185,7 +185,7 @@
 
 .care-progress-done {
   height: 100%;
-  background: #82b991;
+  background: #8299b9;
   transition: width 0.25s ease;
 }
 
@@ -200,7 +200,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #849188;
+  color: #848991;
   font-size: 10px;
 }
 
@@ -220,7 +220,7 @@
 }
 
 .care-legend-dot.done {
-  background: #82b991;
+  background: #8299b9;
 }
 
 .care-list-heading h2 {
@@ -228,7 +228,7 @@
 }
 
 .care-total {
-  color: #678b70;
+  color: #67768b;
   font-size: 11px;
   font-weight: 600;
 }
@@ -247,10 +247,10 @@
 .care-modal textarea {
   min-height: 39px;
   padding: 0 12px;
-  border: 1px solid #e2e9e3;
+  border: 1px solid #e2e5e9;
   border-radius: 7px;
   outline: none;
-  color: #43564a;
+  color: #434b56;
   background: #fff;
   font: inherit;
   font-size: 11px;
@@ -269,7 +269,7 @@
 .care-modal input:focus,
 .care-modal select:focus,
 .care-modal textarea:focus {
-  border-color: #8db59a;
+  border-color: #8d9eb5;
 }
 
 .care-table-wrap {
@@ -286,17 +286,17 @@
 
 .care-table th {
   padding: 13px 12px;
-  border-top: 1px solid #edf0ed;
-  border-bottom: 1px solid #edf0ed;
-  color: #98a39b;
+  border-top: 1px solid #edeef0;
+  border-bottom: 1px solid #edeef0;
+  color: #989da3;
   font-size: 10px;
   font-weight: 500;
 }
 
 .care-table td {
   padding: 14px 12px;
-  border-bottom: 1px solid #f0f3f0;
-  color: #708077;
+  border-bottom: 1px solid #f0f1f3;
+  color: #707780;
   font-size: 10px;
 }
 
@@ -310,14 +310,14 @@
 }
 
 .care-resident-name {
-  color: #405749;
+  color: #404a57;
   font-size: 11px;
   font-weight: 700;
 }
 
 .care-room-number {
   margin-top: 4px;
-  color: #9aa59e;
+  color: #9a9fa5;
   font-size: 9px;
 }
 
@@ -327,7 +327,7 @@
 }
 
 .care-request-description strong {
-  color: #536b5a;
+  color: #535d6b;
   font-size: 10px;
 }
 
@@ -335,7 +335,7 @@
   max-width: 230px;
   overflow: hidden;
   margin-top: 5px;
-  color: #929e95;
+  color: #92979e;
   text-overflow: ellipsis;
   font-size: 9px;
 }
@@ -354,8 +354,8 @@
 }
 
 .care-priority-normal {
-  color: #819080;
-  background: #f1f4f0;
+  color: #808790;
+  background: #f0f2f4;
 }
 
 .care-priority-low {
@@ -374,29 +374,29 @@
 }
 
 .care-status-completed {
-  color: #548663;
-  background: #edf6ee;
+  color: #546986;
+  background: #edf1f6;
 }
 
 .care-date {
   display: block;
-  color: #718078;
+  color: #717780;
   font-size: 9px;
 }
 
 .care-completed-date {
   display: block;
   margin-top: 5px;
-  color: #8ba18e;
+  color: #8b94a1;
   font-size: 9px;
 }
 
 .care-action-button {
   padding: 7px 10px;
-  border: 1px solid #dce9de;
+  border: 1px solid #dce1e9;
   border-radius: 6px;
-  color: #578164;
-  background: #f4f9f4;
+  color: #576881;
+  background: #f4f6f9;
   font-size: 9px;
   font-weight: 600;
   white-space: nowrap;
@@ -404,18 +404,18 @@
 }
 
 .care-action-button:hover {
-  border-color: #b8d2bd;
-  background: #eaf4eb;
+  border-color: #b8c3d2;
+  background: #eaeef4;
 }
 
 .care-finished-text {
-  color: #8ba18e;
+  color: #8b94a1;
   font-size: 9px;
 }
 
 .care-empty {
   padding: 35px !important;
-  color: #9aa59d !important;
+  color: #9a9fa5 !important;
   text-align: center;
 }
 
@@ -427,7 +427,7 @@
   place-items: center;
   overflow-y: auto;
   padding: 18px;
-  background: rgba(22, 42, 32, 0.42);
+  background: rgba(22, 30, 42, 0.42);
 }
 
 .care-modal {
@@ -435,10 +435,10 @@
   display: grid;
   gap: 15px;
   padding: 25px;
-  border: 1px solid #e7eee8;
+  border: 1px solid #e7eaee;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 18px 60px rgba(20, 50, 33, 0.18);
+  box-shadow: 0 18px 60px rgba(20, 32, 50, 0.18);
 }
 
 .care-modal-heading {
@@ -450,7 +450,7 @@
 
 .care-modal-heading h2 {
   margin: 6px 0 0;
-  color: #30443a;
+  color: #303844;
   font-size: 19px;
 }
 
@@ -459,8 +459,8 @@
   height: 31px;
   border: 0;
   border-radius: 7px;
-  color: #7c8a80;
-  background: #f2f5f2;
+  color: #7c828a;
+  background: #f2f3f5;
   font-size: 21px;
   cursor: pointer;
 }
@@ -468,7 +468,7 @@
 .care-modal label {
   display: grid;
   gap: 7px;
-  color: #627369;
+  color: #626973;
   font-size: 11px;
   font-weight: 600;
 }
@@ -493,10 +493,10 @@
 
 .care-modal-notice {
   padding: 11px 12px;
-  border: 1px solid #e5eee6;
+  border: 1px solid #e5e9ee;
   border-radius: 7px;
-  color: #728978;
-  background: #f6faf6;
+  color: #727c89;
+  background: #f6f8fa;
   font-size: 10px;
 }
 
@@ -509,9 +509,9 @@
 
 .care-cancel-button {
   padding: 10px 15px;
-  border: 1px solid #e1e8e2;
+  border: 1px solid #e1e4e8;
   border-radius: 7px;
-  color: #728076;
+  color: #727880;
   background: #fff;
   font-size: 11px;
   cursor: pointer;

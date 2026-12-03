@@ -266,7 +266,7 @@ function FacilityPage() {
               className="facility-donut"
               style={{
                 background: `conic-gradient(
-                  #82b991 0deg ${facilities.length ? normalCount / facilities.length * 360 : 0}deg,
+                  #8299b9 0deg ${facilities.length ? normalCount / facilities.length * 360 : 0}deg,
                   #e5ae70 ${normalCount / Math.max(facilities.length, 1) * 360}deg ${(normalCount + maintenanceCount) / Math.max(facilities.length, 1) * 360}deg,
                   #ad9bcf ${(normalCount + maintenanceCount) / Math.max(facilities.length, 1) * 360}deg 360deg
                 )`,

@@ -89,7 +89,7 @@ function DigitalTwinPage() {
     if (!container || loading || error) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#e3eff0");
+    scene.background = new THREE.Color("#e3e8f0");
 
     const floorGap = 4.8;
 
@@ -129,7 +129,7 @@ function DigitalTwinPage() {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor("#e3eff0");
+    renderer.setClearColor("#e3e8f0");
 
     container.appendChild(renderer.domElement);
 
@@ -258,10 +258,10 @@ function DigitalTwinPage() {
   ctx.fillStyle = "#fffdf3";
   ctx.fillRect(4, 4, 504, 120);
 
-  ctx.fillStyle = "#78aaa0";
+  ctx.fillStyle = "#788daa";
   ctx.fillRect(4, 4, 504, 9);
 
-  ctx.fillStyle = "#36564f";
+  ctx.fillStyle = "#364356";
   ctx.font = 'bold 48px "Malgun Gothic", sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -295,19 +295,19 @@ function DigitalTwinPage() {
     // 1. 잔디와 건물 기초
     // ------------------------------------------------
 
-    block(scene, [100, 0.5, 90], [0, -1.2, 5], "#bcd8a8");
+    block(scene, [100, 0.5, 90], [0, -1.2, 5], "#a8bcd8");
 
     // 건물 받침
     block(scene, [60, 0.8, 37], [0, -0.55, 0], "#d9c9a8");
     block(scene, [58, 0.25, 35], [0, -0.05, 0], "#fff1d4");
 
     // 입구 앞 돌길
-    block(scene, [9, 0.15, 18], [0, -0.78, 25], "#d5ded4");
+    block(scene, [9, 0.15, 18], [0, -0.78, 25], "#d4d8de");
     block(scene, [7, 0.16, 17], [0, -0.68, 25], "#f5ead6");
 
     // 정원 화단
     [-23, -13, 13, 23].forEach((x) => {
-      block(scene, [5, 0.5, 4], [x, -0.65, 24], "#8dbd91");
+      block(scene, [5, 0.5, 4], [x, -0.65, 24], "#8da1bd");
     });
 
     // 복셀 나무
@@ -316,11 +316,11 @@ function DigitalTwinPage() {
 
       block(group, [0.8, 2.4, 0.8], [0, 1.2, 0], "#98704e");
 
-      block(group, [2.5, 2.1, 2.5], [0, 3, 0], "#70ac7c");
-      block(group, [1.8, 1.5, 1.8], [-0.8, 3.9, 0], "#82bd85");
-      block(group, [1.8, 1.5, 1.8], [0.8, 3.9, 0], "#65a976");
+      block(group, [2.5, 2.1, 2.5], [0, 3, 0], "#7089ac");
+      block(group, [1.8, 1.5, 1.8], [-0.8, 3.9, 0], "#829bbd");
+      block(group, [1.8, 1.5, 1.8], [0.8, 3.9, 0], "#6581a9");
 
-      block(group, [2.4, 0.35, 2.4], [0, 0.18, 0], "#7eae76");
+      block(group, [2.4, 0.35, 2.4], [0, 0.18, 0], "#768dae");
 
       group.position.set(x, -0.8, z);
       scene.add(group);
@@ -332,8 +332,8 @@ function DigitalTwinPage() {
     const addBench = (x: number, z: number) => {
       block(scene, [3.2, 0.3, 0.8], [x, -0.2, z], "#a8825e");
       block(scene, [3.2, 0.9, 0.2], [x, 0.2, z - 0.3], "#a8825e");
-      block(scene, [0.2, 0.8, 0.2], [x - 1.2, -0.5, z], "#718b87");
-      block(scene, [0.2, 0.8, 0.2], [x + 1.2, -0.5, z], "#718b87");
+      block(scene, [0.2, 0.8, 0.2], [x - 1.2, -0.5, z], "#717c8b");
+      block(scene, [0.2, 0.8, 0.2], [x + 1.2, -0.5, z], "#717c8b");
     };
 
     addBench(-15, 29);
@@ -345,7 +345,7 @@ function DigitalTwinPage() {
       for (let i = 0; i < 12; i++) {
         const fx = x - 1.9 + (i % 4) * 1.25;
         const fz = 25.9 + Math.floor(i / 4) * 0.6;
-        block(scene, [0.12, 0.5, 0.12], [fx, -0.7, fz], "#5f9668");
+        block(scene, [0.12, 0.5, 0.12], [fx, -0.7, fz], "#5f7696");
         block(scene, [0.45, 0.3, 0.45], [fx, -0.35, fz], petals[(i + Math.abs(x)) % 4]);
       }
     });
@@ -353,9 +353,9 @@ function DigitalTwinPage() {
     // 산책로 가로등
     [-5.5, 5.5].forEach((x) => {
       [21, 27, 33].forEach((z) => {
-        block(scene, [0.2, 2.6, 0.2], [x, 0.4, z], "#6f7f74");
+        block(scene, [0.2, 2.6, 0.2], [x, 0.4, z], "#6f767f");
         block(scene, [0.6, 0.5, 0.6], [x, 1.9, z], "#ffe3a3");
-        block(scene, [0.8, 0.15, 0.8], [x, 2.22, z], "#6f7f74");
+        block(scene, [0.8, 0.15, 0.8], [x, 2.22, z], "#6f767f");
       });
     });
 
@@ -369,7 +369,7 @@ function DigitalTwinPage() {
     });
 
     // 실버타운 입구 간판
-    block(scene, [12, 2.4, 0.5], [0, 1.1, 18], "#78aaa0");
+    block(scene, [12, 2.4, 0.5], [0, 1.1, 18], "#788daa");
     block(scene, [11.3, 1.7, 0.15], [0, 1.2, 18.3], "#fff3d8");
     addLabel(scene, "SILVER TOWN", [0, 1.6, 18.5], 9);
 
@@ -384,9 +384,9 @@ function DigitalTwinPage() {
       block(scene, [57, 0.38, 34], [0, y, 0], "#f1e9d6");
 
       // 복도
-      block(scene, [52, 0.13, 4.6], [0, y + 0.25, 0], "#d8e9df");
-      block(scene, [52, 0.1, 0.15], [0, y + 0.36, -2.25], "#8eaaa0");
-      block(scene, [52, 0.1, 0.15], [0, y + 0.36, 2.25], "#8eaaa0");
+      block(scene, [52, 0.13, 4.6], [0, y + 0.25, 0], "#d8dfe9");
+      block(scene, [52, 0.1, 0.15], [0, y + 0.36, -2.25], "#8e9aaa");
+      block(scene, [52, 0.1, 0.15], [0, y + 0.36, 2.25], "#8e9aaa");
 
       // 건물 후면
       block(scene, [57, 4.0, 0.45], [0, y + 2.15, -16.8], "#ecd5b8");
@@ -413,7 +413,7 @@ function DigitalTwinPage() {
       });
 
       // 전면 발코니 난간
-      block(scene, [57, 0.4, 0.2], [0, y + 0.65, 16.8], "#83b9aa");
+      block(scene, [57, 0.4, 0.2], [0, y + 0.65, 16.8], "#839ab9");
 
       // 층 번호 표지
       addLabel(scene, `${floor}F`, [-30, y + 2.5, 0], 4);
@@ -427,8 +427,8 @@ function DigitalTwinPage() {
       const y = (floor - 1) * floorGap;
 
       // 엘리베이터 코어
-      block(scene, [4.5, 3.6, 4.5], [-24, y + 2, 0], "#c8d9d0");
-      block(scene, [2.1, 2.6, 0.15], [-24, y + 1.6, 2.25], "#72a9a3");
+      block(scene, [4.5, 3.6, 4.5], [-24, y + 2, 0], "#c8cfd9");
+      block(scene, [2.1, 2.6, 0.15], [-24, y + 1.6, 2.25], "#7289a9");
       block(scene, [2.1, 0.2, 0.2], [-24, y + 3, 2.35], "#f5efdc");
 
       addLabel(scene, "LIFT", [-24, y + 4, 0], 3.5);
@@ -441,7 +441,7 @@ function DigitalTwinPage() {
           scene,
           [3.4, 0.2, 0.6],
           [-24, y + 0.45 + step * 0.33, 7 + step * 0.55],
-          "#a4b9ae"
+          "#a4adb9"
         );
       }
 
@@ -455,8 +455,8 @@ function DigitalTwinPage() {
     const roomColumns = [-18, -8, 2, 12];
 
     const roomColor = (status: string) => {
-      if (status === "사용 중") return "#5798cf";
-      if (status === "공실") return "#53ae88";
+      if (status === "사용 중") return "#3559b5";
+      if (status === "공실") return "#6cc3ee";
       return "#e5a34e";
     };
 
@@ -531,7 +531,7 @@ function DigitalTwinPage() {
       block(group, [2.05, 0.2, 3.05], [-2, 0.88, -0.2], "#fffdf5");
 
       // 이불
-      block(group, [2, 0.13, 1.8], [-2, 1.05, 0.4], "#9fc9c6");
+      block(group, [2, 0.13, 1.8], [-2, 1.05, 0.4], "#9fb0c9");
 
       // 베개
       block(group, [1.5, 0.2, 0.45], [-2, 1.05, -1.35], "#ffffff");
@@ -552,8 +552,8 @@ function DigitalTwinPage() {
       block(group, [0.15, 0.95, 0.15], [3.5, 0.5, 1.0], "#947755");
 
       // 의자
-      block(group, [0.9, 0.3, 0.85], [2.8, 0.65, 2.2], "#82aba3");
-      block(group, [0.9, 0.8, 0.18], [2.8, 1.0, 2.55], "#82aba3");
+      block(group, [0.9, 0.3, 0.85], [2.8, 0.65, 2.2], "#8293ab");
+      block(group, [0.9, 0.8, 0.18], [2.8, 1.0, 2.55], "#8293ab");
 
       addLabel(group, room.roomNumber, [0, 3.25, 0], 4.5);
 
@@ -577,7 +577,7 @@ function DigitalTwinPage() {
     // ------------------------------------------------
 
     const facilityColor = (status: string) => {
-      if (status === "정상 운영") return "#55ad8b";
+      if (status === "정상 운영") return "#557aad";
       if (status === "점검 중") return "#e5a34e";
       return "#d97a78";
     };
@@ -627,14 +627,14 @@ function DigitalTwinPage() {
       if (/식당|카페|식음|dining|cafe/i.test(type)) {
         [-1.3, 1.3].forEach((tx) => {
           block(group, [1.5, 0.18, 1.2], [tx, 1, 0], "#bc9873");
-          block(group, [0.65, 0.55, 0.65], [tx, 0.6, -1], "#82aba3");
-          block(group, [0.65, 0.55, 0.65], [tx, 0.6, 1.4], "#82aba3");
+          block(group, [0.65, 0.55, 0.65], [tx, 0.6, -1], "#8293ab");
+          block(group, [0.65, 0.55, 0.65], [tx, 0.6, 1.4], "#8293ab");
         });
       }
       // 휴게실
       else if (/휴게|라운지|lounge|rest/i.test(type)) {
-        block(group, [3, 0.7, 1], [0, 0.7, -1], "#82aba3");
-        block(group, [3, 0.8, 0.2], [0, 1, -1.5], "#68958f");
+        block(group, [3, 0.7, 1], [0, 0.7, -1], "#8293ab");
+        block(group, [3, 0.8, 0.2], [0, 1, -1.5], "#687b95");
         block(group, [1.2, 0.35, 0.8], [0, 0.9, 0.7], "#bd9c77");
       }
       // 운동 및 재활
@@ -646,8 +646,8 @@ function DigitalTwinPage() {
       // 일반 시설
       else {
         block(group, [2.8, 0.9, 0.9], [0, 0.8, -1.5], "#c3a47f");
-        block(group, [0.9, 0.65, 0.8], [-1, 0.65, 0.8], "#82aba3");
-        block(group, [0.9, 0.65, 0.8], [1, 0.65, 0.8], "#82aba3");
+        block(group, [0.9, 0.65, 0.8], [-1, 0.65, 0.8], "#8293ab");
+        block(group, [0.9, 0.65, 0.8], [1, 0.65, 0.8], "#8293ab");
       }
 
       // 시설 상태 표시
