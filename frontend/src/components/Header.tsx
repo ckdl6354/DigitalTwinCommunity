@@ -11,9 +11,16 @@ type AlertItem = {
 type HeaderProps = {
   title: string;
   alerts: AlertItem[];
+  username: string;
+  onLogout: () => void;
 };
 
-function Header({ title, alerts }: HeaderProps) {
+function Header({
+  title,
+  alerts,
+  username,
+  onLogout,
+}: HeaderProps) {
   const [showAlerts, setShowAlerts] = useState(false);
 
   return (
@@ -61,7 +68,17 @@ function Header({ title, alerts }: HeaderProps) {
           )}
         </div>
 
-        <div className="top-profile">관</div>
+        <div className="top-profile">
+        {username.slice(0, 1) || "관"}
+      </div>
+
+      <button
+        type="button"
+        className="logout-button"
+        onClick={onLogout}
+      >
+        로그아웃
+      </button>
       </div>
     </header>
   );

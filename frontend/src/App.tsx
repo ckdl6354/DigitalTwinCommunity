@@ -17,10 +17,24 @@ import type { Facility } from "./api/facilityApi";
 import { getCareRequests } from "./api/careRequestApi";
 import type { CareRequest as CareRequestApiData } from "./api/careRequestApi";
 import { lazy, Suspense } from "react";
+import LoginPage from "./pages/LoginPage";
+import {initializeCsrf,getCurrentAdmin,logoutAdmin} from "./api/authApi";
+import { getApiErrorMessage } from "./api/axiosInstance";
+
+
+
 const DigitalTwinPage = lazy(() => import("./pages/DigitalTwinPage"));
 
 
-function App() {
+type DashboardAppProps = {
+  username: string;
+  onLogout: () => void;
+};
+
+function DashboardApp({
+  username,
+  onLogout,
+}: DashboardAppProps) {
   const [activeMenu, setActiveMenu] = useState<MenuId>("dashboard");
   // 실제 DB 데이터
   const [residents, setResidents] = useState<Resident[]>([]);
@@ -277,10 +291,12 @@ function App() {
       />
 
       <main className="main-area">
-        <Header
-          title={currentMenu.label}
-          alerts={alerts}
-        />
+          <Header
+            title={currentMenu.label}
+            alerts={alerts}
+            username={username}
+            onLogout={onLogout}
+          />
 
         <div className="content">
           {activeMenu === "dashboard" ? (
@@ -565,9 +581,92 @@ function App() {
         </section>
             )}
     </div>
-          </main >
-      </div >
+          </main>
+      </div>
 
     );
 }
+function App() {
+  const [authChecking, setAuthChecking] = useState(true);
+  const [adminUsername, setAdminUsername] = useState("");
+
+  // 새로고침 시 기존 로그인 세션 확인
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkAuthentication = async () => {
+      try {
+        await initializeCsrf();
+
+        const result = await getCurrentAdmin();
+
+        if (!isMounted) return;
+
+        if (result.authenticated && result.username) {
+          setAdminUsername(result.username);
+        }
+
+      } catch (error) {
+        console.info("로그인 세션이 없거나 확인할 수 없습니다.");
+
+        if (isMounted) {
+          setAdminUsername("");
+        }
+
+      } finally {
+        if (isMounted) {
+          setAuthChecking(false);
+        }
+      }
+    };
+
+    void checkAuthentication();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // 로그아웃
+  const handleLogout = async () => {
+    try {
+      await logoutAdmin();
+      setAdminUsername("");
+
+    } catch (error) {
+      window.alert(
+        getApiErrorMessage(error, "로그아웃에 실패했습니다.")
+      );
+    }
+  };
+
+  // 인증 상태 확인 중
+  if (authChecking) {
+    return (
+      <div className="auth-loading">
+        관리자 인증 상태를 확인하고 있습니다...
+      </div>
+    );
+  }
+
+  // 로그인하지 않은 상태
+  if (!adminUsername) {
+    return (
+      <LoginPage
+        onLoginSuccess={(username) => {
+          setAdminUsername(username);
+        }}
+      />
+    );
+  }
+
+  // 인증된 관리자만 기존 대시보드 실행
+  return (
+    <DashboardApp
+      username={adminUsername}
+      onLogout={handleLogout}
+    />
+  );
+}
+
 export default App;

@@ -5,10 +5,17 @@ const api = axios.create({
   // 백엔드 API 기본 주소
   baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
 
-  // 요청 제한 시간: 10초
+  // 요청 제한 시간
   timeout: 10000,
 
-  // JSON 데이터 통신
+  // 세션 쿠키 전달
+  withCredentials: true,
+
+  // CSRF 토큰 자동 전달
+  withXSRFToken: true,
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
+
   headers: {
     "Content-Type": "application/json",
   },

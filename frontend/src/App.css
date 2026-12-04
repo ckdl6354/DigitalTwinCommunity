@@ -1129,3 +1129,29 @@ button {
     font-size: 8px;
   }
 }
+.logout-button {
+  padding: 8px 13px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #52645a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logout-button:hover {
+  background: #f1f6f2;
+  border-color: #a8c3b0;
+}
+
+.auth-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f6f4;
+  color: #52645a;
+  font-size: 14px;
+}
