@@ -8,9 +8,15 @@ import "./LoginPage.css";
 
 interface LoginPageProps {
   onLoginSuccess: (username: string) => void;
+  onOpenSignup: () => void;
+  successMessage?: string;
 }
 
-function LoginPage({ onLoginSuccess }: LoginPageProps) {
+function LoginPage({
+  onLoginSuccess,
+  onOpenSignup,
+  successMessage,
+}: LoginPageProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -122,6 +128,20 @@ function LoginPage({ onLoginSuccess }: LoginPageProps) {
           >
             {loading ? "로그인 중..." : "로그인"}
           </button>
+          {successMessage && (
+            <p className="login-success" role="status">
+                {successMessage}
+            </p>
+            )}
+
+            <button
+            type="button"
+            className="login-secondary"
+            onClick={onOpenSignup}
+            disabled={loading}
+            >
+            운영자 회원가입
+            </button>
 
         </form>
 

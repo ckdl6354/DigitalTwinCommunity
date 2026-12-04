@@ -75,6 +75,7 @@ public class SecurityConfig {
                 .antMatchers(
                     "/api/auth/csrf",
                     "/api/auth/login",
+                    "/api/auth/signup",
                     "/api/auth/me"
                 ).permitAll()
                 .anyRequest().authenticated()

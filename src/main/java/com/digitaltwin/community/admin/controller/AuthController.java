@@ -11,16 +11,13 @@ import javax.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationServiceException;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -32,6 +29,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.digitaltwin.community.admin.dto.AuthResponse;
 import com.digitaltwin.community.admin.dto.LoginRequest;
+import com.digitaltwin.community.admin.dto.SignupRequest;
+import com.digitaltwin.community.admin.dto.SignupResponse;
+import com.digitaltwin.community.admin.service.AdminRegistrationService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -40,135 +40,113 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthenticationManager authenticationManager;
-    private final SecurityContextRepository securityContextRepository;
+	private final AuthenticationManager authenticationManager;
+	private final SecurityContextRepository securityContextRepository;
+	private final AdminRegistrationService adminRegistrationService;
 
-    // CSRF 토큰 발급
-    @GetMapping("/csrf")
-    public Map<String, String> csrf(CsrfToken csrfToken) {
+	// CSRF 토큰 발급
+	@GetMapping("/csrf")
+	public Map<String, String> csrf(CsrfToken csrfToken) {
 
-        Map<String, String> result = new HashMap<>();
+		Map<String, String> result = new HashMap<>();
 
-        result.put("token", csrfToken.getToken());
-        result.put("headerName", csrfToken.getHeaderName());
+		result.put("token", csrfToken.getToken());
+		result.put("headerName", csrfToken.getHeaderName());
 
-        return result;
-    }
+		return result;
+	}
 
-    // 로그인
-    @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(
-            @Valid @RequestBody LoginRequest loginRequest,
-            HttpServletRequest request,
-            HttpServletResponse response) {
+	// 로그인
+	@PostMapping("/login")
+	public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request,
+			HttpServletResponse response) {
 
-        try {
+		try {
 
-            Authentication authentication =
-                    authenticationManager.authenticate(
-                        new UsernamePasswordAuthenticationToken(
-                            loginRequest.getUsername(),
-                            loginRequest.getPassword()
-                        )
-                    );
+			Authentication authentication = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
 
-            // 기존 세션 ID 변경
-            HttpSession session = request.getSession(false);
+			// 기존 세션 ID 변경
+			HttpSession session = request.getSession(false);
 
-            if (session != null) {
-                request.changeSessionId();
-            }
+			if (session != null) {
+				request.changeSessionId();
+			}
 
-            // 인증 정보 생성 및 세션 저장
-            SecurityContext context =
-                    SecurityContextHolder.createEmptyContext();
+			// 인증 정보 생성 및 세션 저장
+			SecurityContext context = SecurityContextHolder.createEmptyContext();
 
-            context.setAuthentication(authentication);
+			context.setAuthentication(authentication);
 
-            SecurityContextHolder.setContext(context);
+			SecurityContextHolder.setContext(context);
 
-            securityContextRepository.saveContext(
-                    context, request, response
-            );
+			securityContextRepository.saveContext(context, request, response);
 
-            UserDetails user =
-                    (UserDetails) authentication.getPrincipal();
+			UserDetails user = (UserDetails) authentication.getPrincipal();
 
-            return ResponseEntity.ok(
-                    new AuthResponse(
-                        true,
-                        "로그인되었습니다.",
-                        user.getUsername(),
-                        "ROLE_ADMIN"
-                    )
-            );
+			return ResponseEntity.ok(new AuthResponse(true, "로그인되었습니다.", user.getUsername(), authentication.getAuthorities()
+				    .stream()
+				    .map(GrantedAuthority::getAuthority)
+				    .findFirst()
+				    .orElse("")));
 
-        } catch (AuthenticationException e) {
+		} catch (AuthenticationException e) {
 
-            SecurityContextHolder.clearContext();
+			SecurityContextHolder.clearContext();
 
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(new AuthResponse(
-                        false,
-                        "아이디 또는 비밀번호를 확인해주세요.",
-                        null,
-                        null
-                    ));
-        }
-    }
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+					.body(new AuthResponse(false, "아이디 또는 비밀번호를 확인해주세요.", null, null));
+		}
+	}
 
-    // 로그인 상태 확인
-    @GetMapping("/me")
-    public ResponseEntity<AuthResponse> me() {
+	@PostMapping("/signup")
+	public ResponseEntity<SignupResponse> signup(@Valid @RequestBody SignupRequest request){
+		try {
+			adminRegistrationService.register(request);
+			return ResponseEntity.status(HttpStatus.CREATED).body(new SignupResponse(true,"회원가입이 완료되었습니다. 로그인해주세요.", request.getUsername().trim()));
+		}catch (SecurityException e) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new SignupResponse(false,e.getMessage(), null));
+		}catch(IllegalStateException e) {
+			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new SignupResponse(false, e.getMessage(), null));
+	    } catch (IllegalArgumentException e) {
+	        return ResponseEntity
+	            .badRequest()
+	            .body(new SignupResponse(
+	                false,
+	                e.getMessage(),
+	                null
+	            ));
+	    }
+	}
+	
+	// 로그인 상태 확인
+	@GetMapping("/me")
+	public ResponseEntity<AuthResponse> me() {
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || authentication instanceof
-                    org.springframework.security.authentication.AnonymousAuthenticationToken) {
+		if (authentication == null || !authentication.isAuthenticated()
+				|| authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
 
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(new AuthResponse(
-                        false,
-                        "로그인이 필요합니다.",
-                        null,
-                        null
-                    ));
-        }
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+					.body(new AuthResponse(false, "로그인이 필요합니다.", null, null));
+		}
 
-        return ResponseEntity.ok(
-                new AuthResponse(
-                    true,
-                    "로그인 상태입니다.",
-                    authentication.getName(),
-                    "ROLE_ADMIN"
-                )
-        );
-    }
+		return ResponseEntity.ok(new AuthResponse(true, "로그인 상태입니다.", authentication.getName(), authentication.getAuthorities()
+			    .stream()
+			    .map(GrantedAuthority::getAuthority)
+			    .findFirst()
+			    .orElse("")));
+	}
 
-    // 로그아웃
-    @PostMapping("/logout")
-    public ResponseEntity<AuthResponse> logout(
-            HttpServletRequest request,
-            HttpServletResponse response) {
+	// 로그아웃
+	@PostMapping("/logout")
+	public ResponseEntity<AuthResponse> logout(HttpServletRequest request, HttpServletResponse response) {
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        new SecurityContextLogoutHandler()
-                .logout(request, response, authentication);
+		new SecurityContextLogoutHandler().logout(request, response, authentication);
 
-        return ResponseEntity.ok(
-                new AuthResponse(
-                    false,
-                    "로그아웃되었습니다.",
-                    null,
-                    null
-                )
-        );
-    }
+		return ResponseEntity.ok(new AuthResponse(false, "로그아웃되었습니다.", null, null));
+	}
 }

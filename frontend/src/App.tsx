@@ -20,7 +20,7 @@ import { lazy, Suspense } from "react";
 import LoginPage from "./pages/LoginPage";
 import {initializeCsrf,getCurrentAdmin,logoutAdmin} from "./api/authApi";
 import { getApiErrorMessage } from "./api/axiosInstance";
-
+import SignupPage from "./pages/SignupPage";
 
 
 const DigitalTwinPage = lazy(() => import("./pages/DigitalTwinPage"));
@@ -41,9 +41,9 @@ function DashboardApp({
   const [rooms, setRooms] = useState<RoomWithOccupancy[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [careRequests, setCareRequests] = useState<CareRequestApiData[]>([]);
-
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
+
 
   // 대시보드 데이터 조회
   useEffect(() => {
@@ -589,7 +589,9 @@ function DashboardApp({
 function App() {
   const [authChecking, setAuthChecking] = useState(true);
   const [adminUsername, setAdminUsername] = useState("");
-
+  const [showSignup,setShowSignup]  = useState(false);
+  const [signupMessage,setSignupMessage] = useState("");
+  
   // 새로고침 시 기존 로그인 세션 확인
   useEffect(() => {
     let isMounted = true;
@@ -649,16 +651,41 @@ function App() {
     );
   }
 
-  // 로그인하지 않은 상태
   if (!adminUsername) {
+
+  // 회원가입 화면
+  if (showSignup) {
     return (
-      <LoginPage
-        onLoginSuccess={(username) => {
-          setAdminUsername(username);
+      <SignupPage
+        onBackToLogin={() => {
+          setShowSignup(false);
+        }}
+        onSignupSuccess={(username) => {
+          setSignupMessage(
+            `${username} 계정이 생성되었습니다. 로그인해주세요.`
+          );
+
+          setShowSignup(false);
         }}
       />
     );
   }
+
+  // 로그인 화면
+  return (
+    <LoginPage
+      onLoginSuccess={(username) => {
+        setAdminUsername(username);
+        setSignupMessage("");
+      }}
+      onOpenSignup={() => {
+        setSignupMessage("");
+        setShowSignup(true);
+      }}
+      successMessage={signupMessage}
+    />
+  );
+}
 
   // 인증된 관리자만 기존 대시보드 실행
   return (

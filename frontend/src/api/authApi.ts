@@ -7,6 +7,12 @@ export interface AuthResponse {
   role: string | null;
 }
 
+export interface SignupResponse {
+  registered: boolean;
+  message: string;
+  username: string | null;
+}
+
 // CSRF 토큰 발급
 export const initializeCsrf = async (): Promise<void> => {
   await api.get("/auth/csrf");
@@ -22,6 +28,25 @@ export const loginAdmin = async (
   const response = await api.post<AuthResponse>("/auth/login", {
     username,
     password,
+  });
+
+  return response.data;
+};
+
+// 운영자 회원가입
+export const signupAdmin = async (
+  username: string,
+  password: string,
+  passwordConfirm: string,
+  signupKey: string
+): Promise<SignupResponse> => {
+  await initializeCsrf();
+
+  const response = await api.post<SignupResponse>("/auth/signup", {
+    username,
+    password,
+    passwordConfirm,
+    signupKey,
   });
 
   return response.data;
