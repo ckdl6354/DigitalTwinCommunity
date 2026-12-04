@@ -36,6 +36,12 @@ out/
 ### VS Code ###
 .vscode/
 
+# Build outputs
+/target/
+
+# Test logs
+/test-log.txt
+
 .env
 .env.*
 !.env.example
